@@ -121,6 +121,34 @@ sudo ai-usage-dashboard-setup status
 
 The installer restarts the services. Settings that are missing from the configuration files take their defaults. The installer does not reinstall the Codex and Claude programs. Run [install-tools.sh](installation.md#3-install-the-codex-and-claude-code-programs) again only when you want to update them.
 
+## Verify after a reboot
+
+Save a [backup](#backup) off the device first. Arrange a recovery option if SSH fails. A reboot briefly interrupts the screen and collection. Run `sudo systemctl reboot`, reconnect over SSH and check the new boot before restarting any services by hand.
+
+```sh
+uptime -s
+for component in dashboard collector receiver display kiosk; do
+  unit="ai-usage-$component.service"
+  systemctl show "$unit" -p Id -p UnitFileState -p ActiveState -p SubState -p NRestarts
+  sudo journalctl -b -u "$unit" -p err --no-pager
+done
+sudo ai-usage-dashboard-setup diagnostics
+```
+
+All five units should be enabled, active and running. Investigate unexpected restarts or errors in the current boot. Check that the panel shows the dashboard and responds to touch. If LiteLLM is configured, run `sudo ai-usage-dashboard-setup test` once networking is ready.
+
+For [connected computers](providers.md#connect-a-computer), check the HTTPS endpoint and the trusted issuer on each client. From a client with OpenSSL, substitute the configured hostname and the path to the **public** issuer certificate. For an IP address use `-verify_ip` instead of `-verify_hostname`.
+
+```sh
+openssl s_client -connect dashboard.example.invalid:4318 \
+  -servername dashboard.example.invalid -verify_hostname dashboard.example.invalid \
+  -CAfile issuer.pem -verify_return_error -brief </dev/null
+```
+
+Expect certificate verification to succeed with TLS 1.2 or later. Never disable verification. A handshake alone cannot confirm delivery. Note each provider's last report time, then complete one normal turn in each configured client. This consumes account usage. Allow up to two minutes and confirm that **both report times advance** if using both clients. Compare the new usage with each client's own counters where available. Count cached input only once. If a report is missing, check [troubleshooting](troubleshooting.md) before rotating any keys.
+
+Record pass or fail privately. Keep raw logs, credentials, certificate details, real hostnames and account usage out of public reports.
+
 ## Rollback
 
 Automatic rollback requires two releases with the separate receiver service. The script checks this before switching releases. For older versions, use [offline recovery](#offline-recovery).

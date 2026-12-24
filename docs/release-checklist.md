@@ -64,11 +64,13 @@ sudo ai-usage-dashboard-setup diagnostics
 ```
 
 5. Check the panel and, if you need it, the preview through an SSH tunnel.
-6. Record the release name, the commit and the result of each check in the release notes.
+6. [Reboot and verify automatic startup](operations.md#verify-after-a-reboot). Check the panel, gateway and a new report from each configured client over verified TLS.
+7. Verify the new backup on a separate system before retiring the previous recovery copy. Test recovery on spare media when possible.
+8. Record the release name, commit, results and untested cases in the release notes. Publish only sanitised results.
 
 ## If the release fails
 
-1. For older versions without receiver isolation use [offline recovery](operations.md#offline-recovery). Otherwise roll back to the previous release.
+1. If either release lacks receiver isolation, use [offline recovery](operations.md#offline-recovery) and skip the command below. For two compatible releases, run the rollback script.
 
 ```bash
 sudo sh /opt/ai-usage-dashboard/current/deploy/rollback.sh

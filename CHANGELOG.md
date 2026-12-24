@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Verification
+
+- Verified an upgrade from a custom TLS receiver on an existing Raspberry Pi installation. All five services started automatically after reboot. New Windows Codex and Linux (WSL) Claude Code reports over TLS 1.3 matched the clients' token counts. The gateway check succeeded. Remote plaintext and missing-key requests were rejected.
+- Checked the upgraded backup and database integrity. A fresh operating system installation, a full spare-card restore and physical touch input after this upgrade remain unverified.
+
 ### Security
 
 - Isolated the network receiver from provider sign-ins and database access. Added listener readiness checks and restricted automatic rollback to compatible releases.

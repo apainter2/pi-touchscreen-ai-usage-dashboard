@@ -18,7 +18,9 @@ AI usage, limits and costs on a Raspberry Pi with a built-in 7-inch touchscreen.
 - Shows recorded spend, tokens and requests from a LiteLLM gateway, for one user or one key, read-only.
 - Shows the last 24 hours and the last 5 days.
 - Dims the panel after a set idle time, turns it off after a longer one, and wakes it on touch.
-- Keeps a backup of its settings and history, and can roll back to the previous release.
+- Lets you [back up settings and history](docs/operations.md#backup) on demand and roll back between compatible releases.
+
+After installation or an upgrade, [verify automatic startup and live reporting](docs/operations.md#verify-after-a-reboot).
 
 ## What it does not do
 
