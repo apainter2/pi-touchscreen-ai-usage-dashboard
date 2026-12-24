@@ -288,7 +288,7 @@ class RedirectTests(PollerCase):
         class Redirect(Target):
             def do_GET(self):
                 self.send_response(302)
-                self.send_header("Location", f"http://localhost:{target}{self.path}")
+                self.send_header("Location", f"http://localhost:{target}/redirect-target")
                 self.end_headers()
 
         self.fake = gateway.http_transport

@@ -2,7 +2,6 @@ import contextlib
 import importlib.util
 import io
 import json
-import ssl
 import socket
 import os
 import tempfile
@@ -14,6 +13,7 @@ from unittest import mock
 
 import test_support  # noqa: F401
 from ai_usage_companion.claude import Receiver
+from ai_usage_companion.receiver import server_context
 from ai_usage_dashboard.setup_cli import Setup
 
 _PATH = Path(__file__).resolve().parents[1] / "scripts" / "connect_pc.py"
@@ -102,7 +102,7 @@ class ConnectTests(unittest.TestCase):
 
     def test_network_plaintext_never_reaches_collector(self):
         collector = mock.Mock()
-        for tls in (None, ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)):
+        for tls in (None, server_context()):
             with Receiver("127.0.0.1", 0, collector, KEY, tls=tls) as receiver:
                 left, right = socket.socketpair()
                 with left, right:
@@ -118,7 +118,7 @@ class ConnectTests(unittest.TestCase):
         (home / ".codex").mkdir()
         setup = Setup(str(home / "dashboard.toml"), chown=lambda *_: None)
         setup._issue_certificate("127.0.0.1", os.getgid())
-        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls = server_context()
         tls.load_cert_chain(home / "server.pem", home / "server.key")
         class NetworkReceiver(Receiver):
             def get_request(self):

@@ -80,13 +80,19 @@ class Inbox(socketserver.UnixStreamServer):
         pass  # No acknowledgement on failure. Never log a payload.
 
 
+def server_context() -> ssl.SSLContext:
+    """Use the same server policy for remote metrics and connection checks."""
+    context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return context
+
+
 def listen(config, submit):
     key = tls = None
     if not ipaddress.ip_address(config.listen_host).is_loopback:
         key = read_key(config.key_file)
         folder = Path(config.key_file).parent
-        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        tls.minimum_version = ssl.TLSVersion.TLSv1_2
+        tls = server_context()
         tls.load_cert_chain(folder / "server.pem", folder / "server.key", password="")
     return Receiver(config.listen_host, config.listen_port, submit, key, tls=tls)
 

@@ -9,6 +9,7 @@
 
 ### Security
 
+- Share the TLS server policy between the receiver and connection tests. Check that the listener requires TLS 1.2 or later. Use a fixed destination path in the gateway redirect test.
 - Isolated the network receiver from provider sign-ins and database access. Added listener readiness checks and restricted automatic rollback to compatible releases.
 - Refuse archived LAN HTTP gateway permissions. Use `restore --disable-gateway` for migration.
 - Added read-only GitHub Actions tests, source and history scanning and validation of deployment scripts.

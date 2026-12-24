@@ -64,6 +64,8 @@ class ReceiverTests(unittest.TestCase):
         )
         listener = receiver.listen(config, self.submit)
         self.start(listener)
+        self.assertEqual(listener.tls.protocol, ssl.PROTOCOL_TLS_SERVER)
+        self.assertGreaterEqual(listener.tls.minimum_version, ssl.TLSVersion.TLSv1_2)
         address = ("127.0.0.1", listener.server_port)
         local = http.client.HTTPConnection(*address, timeout=4)
         self.addCleanup(local.close)
