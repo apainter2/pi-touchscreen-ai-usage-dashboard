@@ -1,0 +1,29 @@
+[Unit]
+Description=AI usage collector
+After=network-online.target ai-usage-dashboard.service
+Wants=network-online.target
+
+[Service]
+User=dashboard-collector
+Group=dashboard-collector
+SupplementaryGroups=dashboard-data dashboard-config
+Environment=PYTHONPATH=/opt/ai-usage-dashboard/current/companion:/opt/ai-usage-dashboard/current/src PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/var/lib/dashboard-collector CODEX_HOME=/var/lib/dashboard-collector/.codex
+WorkingDirectory=/var/lib/dashboard-collector
+ExecStart=/usr/bin/python3 -m ai_usage_companion run --config /etc/ai-usage-dashboard/collector.toml
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dashboard-collector /var/lib/ai-usage-dashboard
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

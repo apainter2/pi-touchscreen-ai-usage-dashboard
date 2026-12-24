@@ -1,0 +1,12 @@
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_METRICS_PROTOCOL": "http/json",
+    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "http://127.0.0.1:4318/v1/metrics"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "PYTHONPATH=/opt/ai-usage-dashboard/current/companion PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m ai_usage_companion statusline --config /etc/ai-usage-dashboard/collector.toml"
+  }
+}

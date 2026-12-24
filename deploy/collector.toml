@@ -1,0 +1,29 @@
+# Collector settings for the dashboard device. No credentials belong here.
+
+[transfer]
+local_config = "/etc/ai-usage-dashboard/dashboard.toml"
+interval_seconds = 60
+timeout = 30
+
+[codex]
+enabled = true
+sessions_dir = "/var/lib/dashboard-collector/.codex/sessions"
+codex_binary = "/opt/ai-usage-dashboard/tools/codex"
+limits_interval_seconds = 300
+backfill_days = 5
+
+[claude]
+enabled = true
+listen_host = "127.0.0.1"
+listen_port = 4318
+# To accept Claude Code and Codex metrics from other computers on the home
+# network, set listen_host = "0.0.0.0" and name a file that holds a key. Each
+# computer must use HTTPS and send that key in the X-Report-Key header.
+# Run ai-usage-dashboard-setup computers to provision the key and TLS files.
+# key_file = "/etc/ai-usage-dashboard/report-key"
+plan = "pro"
+claude_binary = "/opt/ai-usage-dashboard/tools/claude"
+limits_interval_seconds = 300
+
+[state]
+directory = "/var/lib/dashboard-collector/state"

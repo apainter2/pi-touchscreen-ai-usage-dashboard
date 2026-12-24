@@ -1,0 +1,29 @@
+[Unit]
+Description=AI usage dashboard kiosk
+After=ai-usage-dashboard.service systemd-user-sessions.service systemd-logind.service
+Wants=ai-usage-dashboard.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+User=dashboard-kiosk
+Group=dashboard-kiosk
+PAMName=login
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+RuntimeDirectory=ai-usage-kiosk
+RuntimeDirectoryMode=0700
+WorkingDirectory=/var/lib/dashboard-kiosk
+ExecStartPre=+/usr/bin/chvt 7
+ExecStart=/usr/bin/cage -s -- /usr/bin/chromium --kiosk --ozone-platform=wayland --user-data-dir=/run/ai-usage-kiosk/profile --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --disable-pinch --overscroll-history-navigation=0 --disable-features=Translate --disable-background-networking --disable-component-update --password-store=basic http://127.0.0.1:8765/
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

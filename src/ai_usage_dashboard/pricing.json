@@ -1,0 +1,33 @@
+{
+  "version": "2026-12-23",
+  "retrieved": "2026-12-23",
+  "unit": "USD per million tokens: input, cached_input, cache_write, output",
+  "sources": [
+    "https://platform.claude.com/docs/en/about-claude/pricing",
+    "https://developers.openai.com/api/docs/pricing"
+  ],
+  "models": {
+    "gpt-6.3-astra": {"rates": ["8", "0.40", "10", "40"], "long_above": 272000, "long_rates": ["16", "0.80", "20", "60"]},
+    "gpt-6.2-astra": {"rates": ["8", "0.40", "10", "40"], "long_above": 272000, "long_rates": ["16", "0.80", "20", "60"]},
+    "gpt-6-astra": {"rates": ["10", "1", "12.5", "50"], "long_above": 272000, "long_rates": ["20", "2", "25", "75"]},
+    "gpt-6.2-sol": {"rates": ["2", "0.10", "2.5", "10"], "long_above": 272000, "long_rates": ["4", "0.20", "5", "15"]},
+    "gpt-6.1-sol": {"rates": ["2", "0.10", "2.5", "10"], "long_above": 272000, "long_rates": ["4", "0.20", "5", "15"]},
+    "gpt-6-sol": {"rates": ["2", "0.20", "2.5", "10"], "long_above": 272000, "long_rates": ["4", "0.40", "5", "15"]},
+    "gpt-6.1-terra": {"rates": ["1", "0.05", "1.25", "5"], "long_above": 272000, "long_rates": ["2", "0.10", "2.5", "7.5"]},
+    "gpt-6-luna": {"rates": ["0.10", "0.01", "0.125", "0.50"], "long_above": 272000, "long_rates": ["0.20", "0.02", "0.25", "0.75"]},
+    "gpt-5.5": {"rates": ["5", "0.50", null, "30"], "long_above": 272000, "long_rates": ["10", "1", null, "45"]},
+    "gpt-5.4": {"rates": ["2.5", "0.25", null, "15"], "long_above": 272000, "long_rates": ["5", "0.50", null, "22.5"]},
+    "gpt-5.4-mini": {"rates": ["0.75", "0.075", null, "4.5"]},
+    "gpt-5.3-codex": {"rates": ["1.75", "0.175", null, "14"]},
+    "claude-opus-5-6": {"rates": ["4", "0.20", "5", "20"]},
+    "claude-opus-5-5": {"rates": ["4", "0.20", "5", "20"]},
+    "claude-opus-5": {"rates": ["5", "0.50", "6.25", "25"]},
+    "claude-sonnet-5-6": {"rates": ["2", "0.10", "2.5", "10"]},
+    "claude-sonnet-5-5": {"rates": ["2", "0.10", "2.5", "10"]},
+    "claude-sonnet-5": {"rates": ["2", "0.20", "2.5", "10"]},
+    "claude-sonnet-4-6": {"rates": ["3", "0.30", "3.75", "15"]},
+    "claude-haiku-5-5": {"rates": ["0.10", "0.01", "0.125", "0.50"], "long_above": 100000, "long_rates": ["0.50", "0.05", "0.625", "2.50"]},
+    "claude-haiku-4-5": {"rates": ["1", "0.10", "1.25", "5"]},
+    "claude-fable-5-2": {"rates": ["8", "0.20", "10", "40"]}
+  }
+}

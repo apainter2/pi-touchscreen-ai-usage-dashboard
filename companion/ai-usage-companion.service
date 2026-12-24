@@ -1,0 +1,14 @@
+[Unit]
+Description=AI usage collector
+After=network-online.target
+
+[Service]
+Environment=PYTHONPATH=%h/.local/share/ai-usage-companion PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m ai_usage_companion run --config %h/.config/ai-usage-companion/companion.toml
+Restart=on-failure
+RestartSec=30
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

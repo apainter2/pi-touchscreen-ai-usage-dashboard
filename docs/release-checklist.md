@@ -1,0 +1,83 @@
+# Release checklist
+
+Use this checklist for each release. The maintainer runs it. Record the result of each step, and any step that could not be checked, in the release notes.
+
+## Before the release
+
+1. Confirm that the branch has been merged and that the default branch holds the release candidate.
+2. Confirm that the working tree is clean. The release archive contains the committed state of `HEAD` only.
+3. Run the unit tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+4. Run the privacy check:
+
+```bash
+python scripts/check_privacy.py
+```
+
+5. Confirm both checks passed for the release commit.
+6. Review the documentation that the change affects. Check every command, path, setting and default against the code. The guides are [installation](installation.md), [providers](providers.md), [configuration](configuration.md), [operations](operations.md), [data and costs](data-and-costs.md) and [troubleshooting](troubleshooting.md).
+7. Move the entries under `Unreleased` in the [changelog](../CHANGELOG.md) to a new section with the release name and the date.
+8. If the screenshots changed, render them again with the capture script, and check the captions in the [screenshots guide](screenshots/README.md).
+9. Confirm that the pricing table in `src/ai_usage_dashboard/pricing.json` has a current date and that its sources are listed.
+
+## Create the release archive
+
+1. Create the archive from the committed commit:
+
+```bash
+git archive --format=tar -o release.tar HEAD
+```
+
+2. Check that the archive holds the installer and the program:
+
+```bash
+tar -tf release.tar deploy/install.sh src/ai_usage_dashboard/__main__.py
+```
+
+## Install on the device
+
+1. Record the device state before the change:
+
+```bash
+sudo ai-usage-dashboard-setup status
+```
+
+2. Make a backup, as described in [operations](operations.md#backup).
+3. Copy `release.tar` to the device. Extract the installer, and run it with the new release name:
+
+```bash
+tar -xf release.tar deploy/install.sh
+```
+
+```bash
+sudo sh deploy/install.sh RELEASE_ID < release.tar
+```
+
+4. Check the services and the configuration:
+
+```bash
+sudo ai-usage-dashboard-setup diagnostics
+```
+
+5. Check the panel and, if you need it, the preview through an SSH tunnel.
+6. Record the release name, the commit and the result of each check in the release notes.
+
+## If the release fails
+
+1. If the previous release lacks TLS, first stop remote exporters and disable network ingestion with `sudo ai-usage-dashboard-setup computers --off`. Then roll back to the previous release.
+
+```bash
+sudo sh /opt/ai-usage-dashboard/current/deploy/rollback.sh
+```
+
+2. Check the status again, and record the failure in the release notes.
+
+## After the release
+
+1. Confirm that the remote branch and the tag, if one is used, match the release commit.
+2. Review public commit metadata, release notes and archives for personal data and credentials.
+3. Update the changelog.

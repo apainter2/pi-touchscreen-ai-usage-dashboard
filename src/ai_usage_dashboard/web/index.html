@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Usage Dashboard</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main id="dash" class="two">
+
+<header>
+  <svg class="logo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 22V14M11 22V5M18 22V10M25 22V2"/></svg>
+  <h1>AI Usage Dashboard</h1>
+  <span id="freshness" class="freshness" role="status">Connecting</span>
+  <time id="datetime" class="push"><span id="day"></span> <span id="clock"></span></time>
+  <button type="button" id="full" aria-label="Enter fullscreen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M15 20H20V15"/></svg></button>
+</header>
+
+<div class="grid cards">
+  <article id="card-codex" class="card codex">
+    <div class="brand">
+      <svg viewBox="-17 -17 34 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><defs><path id="loop" d="M-4.6 2.65V-8a7.4 7.4 0 0 1 13.8-3.7L11-8.5"/></defs><use href="#loop"/><use href="#loop" transform="rotate(60)"/><use href="#loop" transform="rotate(120)"/><use href="#loop" transform="rotate(180)"/><use href="#loop" transform="rotate(240)"/><use href="#loop" transform="rotate(300)"/></svg>
+      <div class="titles"><h2 class="plan">ChatGPT</h2><div class="sub">Codex · Account limits</div></div>
+      <span class="chip" hidden></span>
+    </div>
+    <div class="meter" data-allowance="five_hour">
+      <div class="row"><span>5-hour</span><strong class="percent">—</strong></div>
+      <div class="track"><div class="fill"></div><span class="elapsed" role="img" hidden></span></div>
+      <div class="meta"><span class="resets">Resets —</span><span class="countdown">—</span></div>
+    </div>
+    <div class="meter" data-allowance="weekly">
+      <div class="row"><span>Weekly</span><strong class="percent">—</strong></div>
+      <div class="track"><div class="fill"></div><span class="elapsed" role="img" hidden></span></div>
+      <div class="meta"><span class="resets">Resets —</span><span class="countdown">—</span></div>
+    </div>
+    <div class="fields">
+      <div data-balance="credits"><span>Credits <b>—</b></span><i class="tag" hidden>manual</i></div>
+      <div data-balance="saved_resets"><span>Saved resets <b>—</b></span><i class="tag" hidden>manual</i></div>
+    </div>
+  </article>
+
+  <article id="card-claude" class="card claude">
+    <div class="brand">
+      <svg viewBox="-16 -16 32 32" stroke="currentColor" stroke-width="3.3" aria-hidden="true"><path d="M-15 3L15 -3M-14 -5L14 5M-9 -12L9 12M-2 -15L2 15M6 -14L-6 14M12 -9L-12 9"/></svg>
+      <div class="titles"><h2 class="plan">Claude Pro</h2><div class="sub">Claude Code · Account limits</div></div>
+      <span class="chip" hidden></span>
+    </div>
+    <div class="meter" data-allowance="five_hour">
+      <div class="row"><span>5-hour</span><strong class="percent">—</strong></div>
+      <div class="track"><div class="fill"></div><span class="elapsed" role="img" hidden></span></div>
+      <div class="meta"><span class="resets">Resets —</span><span class="countdown">—</span></div>
+    </div>
+    <div class="meter" data-allowance="weekly">
+      <div class="row"><span>Weekly</span><strong class="percent">—</strong></div>
+      <div class="track"><div class="fill"></div><span class="elapsed" role="img" hidden></span></div>
+      <div class="meta"><span class="resets">Resets —</span><span class="countdown">—</span></div>
+    </div>
+    <div class="fields">
+      <div data-balance="credits"><span>Credits <b>—</b></span><i class="tag" hidden>manual</i></div>
+      <div data-balance="saved_resets"><span>Saved resets <b>—</b></span><i class="tag" hidden>manual</i></div>
+    </div>
+  </article>
+
+  <article id="card-litellm" class="card litellm" hidden>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L16 2L30 9L16 16Z M2 16L16 23L30 16M2 23L16 30L30 23"/></svg>
+      <div class="titles"><h2>LiteLLM</h2><div class="sub">Gateway · Recorded cost</div></div>
+    </div>
+    <div class="spend">
+      <div><small id="range">Last 24 hours</small><div class="cost"><span id="sum">—</span> <small id="sum-usd">USD</small></div></div>
+      <svg class="chart" viewBox="0 0 110 46" preserveAspectRatio="none" aria-hidden="true"><polygon id="spark-area" points="" fill="currentColor" opacity=".18"/><polyline id="spark-line" points="" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="stats"><span>Total tokens</span><b id="tokens">—</b><span>Total requests</span><b id="requests">—</b><span>Avg. cost per request</span><b id="average">—</b></div>
+  </article>
+</div>
+
+<div class="section">
+  <h2>Tokens &amp; costs</h2>
+  <span class="scope"><span id="currency">USD</span> · Captured sessions<span id="scope-gateway" hidden> &amp; gateway logs</span></span>
+  <div class="group push" role="group" aria-label="Time window">
+    <button type="button" id="hours" aria-pressed="true">Last 24 hours</button>
+    <button type="button" id="days" aria-pressed="false">Last 5 days</button>
+  </div>
+</div>
+
+<div class="grid panels">
+  <button type="button" id="models-codex" class="models codex" data-provider="codex">
+    <span class="caption"><span class="name">Codex</span><span class="more" hidden></span><span class="total">API est. —</span></span>
+    <span class="model"><span class="label">—</span><b></b><em></em></span>
+    <span class="model"><span class="label"></span><b></b><em></em></span>
+  </button>
+  <button type="button" id="models-claude" class="models claude" data-provider="claude">
+    <span class="caption"><span class="name">Claude Code</span><span class="more" hidden></span><span class="total">API est. —</span></span>
+    <span class="model"><span class="label">—</span><b></b><em></em></span>
+    <span class="model"><span class="label"></span><b></b><em></em></span>
+  </button>
+  <button type="button" id="models-litellm" class="models litellm" data-provider="litellm" hidden>
+    <span class="caption"><span class="name">LiteLLM</span><span class="more" hidden></span><span class="total">Recorded —</span></span>
+    <span class="model"><span class="label">—</span><b></b><em></em></span>
+    <span class="model"><span class="label"></span><b></b><em></em></span>
+  </button>
+</div>
+
+<footer>
+  <button type="button" id="gateway" aria-describedby="gateway-hint"><span id="dot" class="dot" aria-hidden="true"></span><span id="gateway-state">LiteLLM: checking</span></button>
+  <span id="gateway-hint" class="visually-hidden">Check the gateway now</span>
+  <span id="refresh" hidden><span>Refresh every</span><span id="refresh-times"></span></span>
+  <span id="updated" class="push note">Last update —</span>
+  <span class="note device"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M7 21H17M12 18V21"/></svg><span id="device">—</span></span>
+  <button type="button" id="display-button">Display</button>
+  <button type="button" id="info-button" aria-label="About this data"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11V17M12 7V9"/></svg></button>
+</footer>
+</main>
+
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dialog-head"><h2 id="detail-title"></h2><button type="button" class="close">Close</button></div>
+  <div id="detail-body" class="dialog-body"></div>
+</dialog>
+
+<dialog id="display" aria-labelledby="display-title">
+  <div class="dialog-head"><h2 id="display-title">Display</h2><button type="button" class="close">Close</button></div>
+  <div class="dialog-body">
+    <p id="panel-state">Panel state unknown</p>
+    <div class="setting"><span>Brightness</span><span class="stepper"><button type="button" id="bright-less" aria-label="Darker">−</button><output id="bright-value">—</output><button type="button" id="bright-more" aria-label="Brighter">+</button></span></div>
+    <div class="setting"><span>Always on</span><button type="button" id="always" role="switch" aria-checked="false" aria-label="Always on">Off</button></div>
+    <div class="setting"><span>Dim after</span><span class="stepper"><button type="button" id="dim-less" aria-label="Dim sooner">−</button><output id="dim-value">—</output><button type="button" id="dim-more" aria-label="Dim later">+</button></span></div>
+    <div class="setting"><span>Turn off after</span><span class="stepper"><button type="button" id="off-less" aria-label="Turn off sooner">−</button><output id="off-value">—</output><button type="button" id="off-more" aria-label="Turn off later">+</button></span></div>
+    <p id="display-note" role="status"></p>
+    <button type="button" id="save">Save</button>
+  </div>
+</dialog>
+</body>
+</html>

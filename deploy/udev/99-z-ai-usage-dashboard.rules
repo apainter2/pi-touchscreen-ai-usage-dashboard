@@ -1,0 +1,8 @@
+# The file name sorts after the 99-com.rules file of Raspberry Pi OS, which resets the group.
+# Give only the display service write access to the panel backlight and access
+# to the touchscreen node. The compositor opens input devices through logind.
+ACTION=="add|change", SUBSYSTEM=="backlight", RUN+="/bin/chgrp dashboard-display /sys%p/brightness /sys%p/bl_power", RUN+="/bin/chmod 0664 /sys%p/brightness /sys%p/bl_power"
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHSCREEN}=="1", GROUP="dashboard-display", MODE="0660"
+# The HDMI ports register remote-control inputs as pointing devices, which makes
+# the compositor draw a mouse pointer. Hide only those from libinput.
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="vc4-hdmi*", ENV{LIBINPUT_IGNORE_DEVICE}="1"

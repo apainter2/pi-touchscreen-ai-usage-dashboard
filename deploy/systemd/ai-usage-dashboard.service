@@ -1,0 +1,33 @@
+[Unit]
+Description=AI usage dashboard backend
+After=network.target
+
+[Service]
+Type=notify
+User=dashboard
+Group=dashboard
+SupplementaryGroups=dashboard-data dashboard-config
+Environment=PYTHONPATH=/opt/ai-usage-dashboard/current/src PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m ai_usage_dashboard serve --config /etc/ai-usage-dashboard/dashboard.toml
+WatchdogSec=90
+Restart=on-failure
+RestartSec=5
+UMask=0007
+RuntimeDirectory=ai-usage-dashboard
+RuntimeDirectoryMode=0755
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ai-usage-dashboard
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

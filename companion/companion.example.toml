@@ -1,0 +1,28 @@
+# Example only. Copy outside the repository and edit. Never place credentials here.
+# Run with:  PYTHONPATH=companion python3 -m ai_usage_companion run --config PATH
+
+[transfer]
+# When the collector runs on the dashboard device, use only this instead of SSH:
+# local_config = "/etc/ai-usage-dashboard/dashboard.toml"
+ssh_target = "companion@dashboard.example.invalid"  # Its host key must already be trusted
+identity_file = "~/.ssh/ai-usage-companion"  # A key restricted to the ingest command
+interval_seconds = 60
+timeout = 30                                 # Seconds for one transfer
+
+[codex]
+enabled = true
+sessions_dir = "~/.codex/sessions"
+codex_binary = "codex"                       # A glob is allowed; the newest match wins
+limits_interval_seconds = 300
+backfill_days = 5
+
+[claude]
+enabled = true
+listen_host = "127.0.0.1"                    # Loopback only
+listen_port = 4318
+# claude_binary = "claude"                  # Reads the allowances with "/usage"
+# limits_interval_seconds = 300
+# plan = "pro"                               # Shown beside the allowances if set
+
+[state]
+directory = "~/.local/state/ai-usage-companion"

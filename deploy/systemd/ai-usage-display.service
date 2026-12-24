@@ -1,0 +1,30 @@
+[Unit]
+Description=AI usage dashboard panel power control
+After=ai-usage-dashboard.service
+Wants=ai-usage-dashboard.service
+
+[Service]
+Type=notify
+User=dashboard-display
+Group=dashboard-display
+SupplementaryGroups=dashboard-config
+Environment=PYTHONPATH=/opt/ai-usage-dashboard/current/src PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m ai_usage_dashboard display --config /etc/ai-usage-dashboard/dashboard.toml
+ExecStopPost=/usr/bin/python3 -m ai_usage_dashboard display --restore --config /etc/ai-usage-dashboard/dashboard.toml
+WatchdogSec=60
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+DevicePolicy=closed
+DeviceAllow=char-input r
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

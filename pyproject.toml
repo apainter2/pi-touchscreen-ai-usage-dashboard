@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-usage-dashboard"
+version = "0.1.0"
+description = "Touchscreen dashboard for AI usage on a Raspberry Pi"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+ai-usage-dashboard-setup = "ai_usage_dashboard.setup_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"ai_usage_dashboard" = ["migrations/*.sql", "pricing.json", "web/**/*"]

@@ -1,0 +1,43 @@
+# Example only. Copy to the device configuration directory and edit over SSH.
+# Never place credentials in this file.
+
+[server]
+host = "127.0.0.1"
+port = 8765
+device_label = "example-kiosk"
+control_socket = "/run/ai-usage-dashboard/control.sock"
+
+[kiosk]
+account = "dashboard-kiosk"  # Only this account may change display settings
+display_account = "dashboard-display"  # Runs the display service
+
+[storage]
+database = "/var/lib/ai-usage-dashboard/usage.sqlite3"
+retention_days = 30          # Minimum 5
+
+[collection]
+stale_after_seconds = 900
+gap_after_seconds = 300      # Missing heartbeats beyond this end coverage
+
+[litellm]
+base_url = ""                # Empty disables LiteLLM. HTTPS, or HTTP on loopback
+allow_lan_http = false       # true accepts unencrypted HTTP to a private IPv4 address
+credential_file = "/etc/ai-usage-dashboard/litellm.key"
+scope_type = "key"           # "key" or "user"
+scope_id = ""                # Identity being measured, not the reading credential
+readiness_interval_seconds = 600  # At most 30 while the gateway is offline
+spend_interval_seconds = 300
+spend_overlap_seconds = 3600
+timeout_seconds = 8
+
+[display]
+always_on = false            # true disables both timeouts
+dim_after_minutes = 30
+off_after_minutes = 45       # Total idle time. Must exceed dim_after_minutes
+normal_percent = 100         # 1 to 100, percentage of the panel maximum
+dim_percent = 65             # 1 to 100, percentage of normal brightness
+backlight = "auto"           # Or a device name under /sys/class/backlight
+touchscreen = "auto"         # Or an input device name
+
+[currency]
+code = "USD"                 # Or "GBP", converted with the ECB reference rate of each working day
