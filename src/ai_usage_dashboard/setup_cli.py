@@ -33,10 +33,10 @@ from .config import CURRENCIES, Config, ConfigError, is_lan_http, parse_config
 
 CONFIG_PATH = "/etc/ai-usage-dashboard/dashboard.toml"
 SERVICE_ACCOUNT = "dashboard"
-REPORT_GROUP = "dashboard-collector"
+REPORT_GROUP = "dashboard-receiver"
 CONFIG_GROUP = "dashboard-config"  # Every service that reads the configuration.
 SERVICE = "ai-usage-dashboard.service"
-COLLECTOR = "ai-usage-collector.service"
+RECEIVER = "ai-usage-receiver.service"
 CONNECT_SCRIPT = "/opt/ai-usage-dashboard/current/scripts/connect_pc.py"
 PROVIDERS = ("codex", "claude")
 FIELDS = ("credits", "saved_resets")
@@ -206,6 +206,8 @@ class Setup:
     def status(self) -> None:
         code, state = self.run(["systemctl", "is-active", SERVICE])
         self.say(f"{SERVICE}: {state if code == 0 or state else 'unknown'}")
+        code, state = self.run(["systemctl", "is-active", RECEIVER])
+        self.say(f"{RECEIVER}: {state if code == 0 or state else 'unknown'}")
         self.collectors()
 
     def collectors(self) -> None:
@@ -383,7 +385,7 @@ class Setup:
             try:
                 gid = grp.getgrnam(REPORT_GROUP).gr_gid
             except KeyError:
-                raise SetupError("install the collector account first") from None
+                raise SetupError("install the receiver account first") from None
             files = [path.with_name(n) for n in ("issuer.pem", "server.pem", "server.key")]
             if tls_name is not None or not any(f.exists() for f in files):
                 self._issue_certificate(tls_name if tls_name is not None else socket.gethostname(), gid)
@@ -396,9 +398,9 @@ class Setup:
         if updated != text:
             self._replace(path, updated.encode(), 0o640, 0, group)
         # Always restart: an earlier restart may have failed after the files changed.
-        code, _ = self.run(["systemctl", "restart", COLLECTOR])
+        code, _ = self.run(["systemctl", "restart", RECEIVER])
         if code:
-            raise SetupError(f"{COLLECTOR} did not restart, so the old key may still work; try again")
+            raise SetupError(f"{RECEIVER} did not restart, so the old key may still work; try again")
         if off:
             key_path.unlink(missing_ok=True)
             self.say("Other computers can no longer report usage.")

@@ -9,9 +9,33 @@ case $release in *[!A-Za-z0-9._-]*|.*) echo "invalid release ID" >&2; exit 1;; e
 base=/opt/ai-usage-dashboard
 target=$base/releases/$release
 
+if [ -e /etc/systemd/system/ai-usage-collector.service.d/tls.conf ]; then
+  echo "Migrate the existing TLS override before installation. See docs/providers.md." >&2
+  exit 1
+fi
 for package in cage chromium fonts-liberation2 python3 openssl; do
   dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'ok installed' || { echo "missing package: $package" >&2; exit 1; }
 done
+
+# Refuse an incomplete network migration before switching releases or owners.
+if [ -f /etc/ai-usage-dashboard/collector.toml ]; then
+  python3 -I - <<'PY'
+import ipaddress
+import pathlib
+import ssl
+import tomllib
+
+folder = pathlib.Path("/etc/ai-usage-dashboard")
+settings = tomllib.loads((folder / "collector.toml").read_text()).get("claude", {})
+if not ipaddress.ip_address(settings.get("listen_host", "127.0.0.1")).is_loopback:
+    if settings.get("key_file") != str(folder / "report-key") or not (folder / "report-key").is_file():
+        raise SystemExit("Check report-key and follow the receiver migration instructions")
+    if not all((folder / name).is_file() for name in ("issuer.pem", "server.key", "server.pem")):
+        raise SystemExit("Missing TLS files. Follow docs/providers.md before upgrading.")
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(folder / "server.pem", folder / "server.key", password="")
+PY
+fi
 
 for group in dashboard-data dashboard-config; do
   getent group "$group" >/dev/null || groupadd --system "$group"
@@ -26,6 +50,7 @@ account dashboard-ingest /var/lib/dashboard-ingest /bin/sh  # Runs one forced co
 usermod -aG dashboard-data,dashboard-config dashboard
 usermod -aG dashboard-data,dashboard-config dashboard-ingest
 usermod -aG dashboard-config dashboard-display
+account dashboard-receiver /nonexistent /usr/sbin/nologin
 account dashboard-collector /var/lib/dashboard-collector /usr/sbin/nologin
 usermod -aG dashboard-data,dashboard-config dashboard-collector
 collector_home=/var/lib/dashboard-collector
@@ -58,6 +83,29 @@ fi
 if [ ! -e /etc/ai-usage-dashboard/collector.toml ]; then
   install -o root -g dashboard-config -m 0640 "$target/deploy/collector.toml" /etc/ai-usage-dashboard/collector.toml
 fi
+for public in server.pem issuer.pem; do
+  file=/etc/ai-usage-dashboard/$public
+  if [ -f "$file" ]; then
+    chgrp dashboard-receiver "$file"
+    chmod 0640 "$file"
+    if [ "$public" = issuer.pem ]; then
+      # Only a single public certificate can be distributed to workstations.
+      python3 -I -c 'import re,ssl,sys
+data=open(sys.argv[1], "rb").read()
+if not re.fullmatch(rb"-----BEGIN [C]ERTIFICATE-----\s+[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----\s*",data):
+    sys.exit("invalid public issuer")
+ssl.create_default_context(cafile=sys.argv[1])' "$file"
+      chmod 0644 "$file"
+    fi
+  fi
+done
+for secret in server.key report-key; do
+  file=/etc/ai-usage-dashboard/$secret
+  if [ -f "$file" ]; then
+    chown root:dashboard-receiver "$file"
+    chmod 0640 "$file"
+  fi
+done
 if [ ! -e "$collector_home/.claude/settings.json" ]; then
   install -o dashboard-collector -g dashboard-collector -m 0600 "$target/deploy/claude-settings.json" "$collector_home/.claude/settings.json"
 fi
@@ -101,7 +149,7 @@ udevadm trigger --action=change --subsystem-match=backlight
 udevadm trigger --action=change --subsystem-match=input
 udevadm settle
 systemctl daemon-reload
-systemctl enable ai-usage-collector.service ai-usage-dashboard.service ai-usage-display.service ai-usage-kiosk.service
+systemctl enable ai-usage-receiver.service ai-usage-collector.service ai-usage-dashboard.service ai-usage-display.service ai-usage-kiosk.service
 systemctl restart ai-usage-dashboard.service
-systemctl restart ai-usage-collector.service ai-usage-display.service ai-usage-kiosk.service
+systemctl restart ai-usage-collector.service ai-usage-receiver.service ai-usage-display.service ai-usage-kiosk.service
 echo "installed $release"

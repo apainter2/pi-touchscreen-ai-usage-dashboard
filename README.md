@@ -38,6 +38,8 @@ AI usage, limits and costs on a Raspberry Pi with a built-in 7-inch touchscreen.
 
 ## Quick start
 
+Upgrading an earlier installation? Read the [receiver migration steps](docs/providers.md#migrate-from-http) and [recovery instructions](docs/operations.md#offline-recovery) before replacing services.
+
 1. Install the release on the device. See [installation](docs/installation.md).
 2. Install the Codex and Claude Code programs on the device. See [installation](docs/installation.md#3-install-the-codex-and-claude-code-programs).
 3. Sign in to Codex and Claude on the device. See [providers](docs/providers.md#codex-and-claude-limits-on-the-device).

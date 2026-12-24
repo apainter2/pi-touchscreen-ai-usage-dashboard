@@ -177,6 +177,11 @@ class SetupCase(unittest.TestCase):
         self.addCleanup(conn.close)
         self.assertEqual(storage.get_manual_values(conn), [("codex", "credits", "12", NOW)])
 
+    def test_documented_global_restart(self):
+        for command in (["set-url", URL], ["set-scope", "user", "example"],
+                        ["label", "kitchen-panel"], ["currency", "GBP"]):
+            self.assertTrue(setup_cli._parser().parse_args(["--restart", *command]).restart)
+
     def test_menu_and_subcommand(self):
         self.answers = ["8", "menu-label", "n", "0"]
         self.assertEqual(self.setup.menu(), 0)

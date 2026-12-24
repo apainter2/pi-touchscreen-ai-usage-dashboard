@@ -1,4 +1,5 @@
 import json
+import secrets
 import os
 import socket
 import ssl
@@ -13,7 +14,7 @@ from test_support import HOUR, NOW, DatabaseCase
 from ai_usage_dashboard import gateway, windows
 from ai_usage_dashboard.config import LiteLLMConfig
 
-KEY = "sk-CANARY-7c2e"
+KEY = secrets.token_urlsafe(32)
 BASE = "https://gateway.example.invalid"
 
 
@@ -254,6 +255,7 @@ class GatewayTests(PollerCase):
             poller.poll_spend()
         text = "\n".join(logs.output) + repr(poller) + repr(poller.snapshot())
         self.assertNotIn("CANARY", text)
+        self.assertNotIn(KEY, text)
 
     def test_spend_decimal_is_exact(self):
         self.fake.pages = [[row("r1", NOW - 1000, 0.1)]]

@@ -7,6 +7,9 @@ Wants=network-online.target
 User=dashboard-collector
 Group=dashboard-collector
 SupplementaryGroups=dashboard-data dashboard-config
+RuntimeDirectory=ai-usage-collector
+RuntimeDirectoryMode=0755
+Environment=DASHBOARD_SEPARATE_RECEIVER=1
 Environment=PYTHONPATH=/opt/ai-usage-dashboard/current/companion:/opt/ai-usage-dashboard/current/src PYTHONDONTWRITEBYTECODE=1
 Environment=HOME=/var/lib/dashboard-collector CODEX_HOME=/var/lib/dashboard-collector/.codex
 WorkingDirectory=/var/lib/dashboard-collector

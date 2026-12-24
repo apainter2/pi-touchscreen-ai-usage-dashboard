@@ -95,9 +95,11 @@ Codex stores the absolute public issuer path in `otel.metrics_exporter.otlp-http
 
 ### Migrate from HTTP
 
-Stop remote exporters and restrict incoming port 4318 during the upgrade. Keep a private backup made with the old version. Install the current release, follow [Connect a computer](#connect-a-computer) and reconnect every client with the new key. Never send the new key through an old helper. A missing certificate stops network collection. The receiver never falls back to remote HTTP.
+Stop remote exporters, restrict incoming port 4318, and keep both an offline image and a private backup. Use the old setup tool to run `computers --off` before upgrading an HTTP installation. This avoids trying to start a remote listener without certificates. Install the new release, then follow [Connect a computer](#connect-a-computer). Never give a current key to an old HTTP helper.
 
-If you previously installed a separate TLS wrapper, stop the collector and remove only that wrapper's service override before enabling native TLS. Run `sudo systemctl daemon-reload`. To retain an existing compatible identity, place its matching `server.pem`, `server.key` and `issuer.pem` alongside `report-key` in `/etc/ai-usage-dashboard/`. Use root ownership, group `dashboard-collector`, mode `0640` on both secrets and `0644` on public certificates. Run `computers` without renewal flags and verify reporting. Otherwise provision a new identity and reconnect clients.
+**Existing native TLS installations.** Keep the identity and report key in `/etc/ai-usage-dashboard/`. The installer changes the report key and server key to root ownership, group `dashboard-receiver` and mode `0640`. The receiver starts separately and verifies that it can submit data to the collector.
+
+**Custom TLS wrappers.** The installer stops before changing files if it detects a collector `tls.conf` override. Keep a private recovery copy of the override, any wrapper and its identity. Stop the collector. Place the matching public `issuer.pem`, `server.pem` and protected `server.key` alongside the existing `report-key` in `/etc/ai-usage-dashboard/`. Keep secrets root-only until the installer sets their group. Move only the custom TLS override out of the active unit directory, then run `sudo systemctl daemon-reload` and install the new release. Do not enable both listeners. Verify a real turn from each configured client before reopening general access. Preserving the same issuer, certified hostname and key avoids reconfiguring the clients. Make a fresh backup. See [offline recovery](operations.md#offline-recovery) if an older installation is needed.
 
 ### Renew the certificate
 
@@ -139,7 +141,7 @@ On the device, run:
 sudo ai-usage-dashboard-setup computers --off
 ```
 
-This restarts the collector, deletes the key and stops the telemetry receiver from listening on the home network. Each computer must be connected again before it can report.
+This restarts the receiver, deletes the key and stops the telemetry receiver from listening on the home network. Each computer must be connected again before it can report.
 
 ## LiteLLM set-up
 
@@ -172,10 +174,10 @@ Replace the placeholder with your value. The command prints `Reporting scope sav
 2. Set the base URL and restart the backend:
 
 ```bash
-sudo ai-usage-dashboard-setup set-url https://gateway.example.invalid --restart
+sudo ai-usage-dashboard-setup --restart set-url https://gateway.example.invalid
 ```
 
-The command prints the readiness and spend endpoints it will use. Use HTTPS. Plain HTTP is accepted only on a loopback address, or on a private IPv4 address when you add `--allow-lan-http`. Plain HTTP exposes the key to anyone who can watch the network. Use it only when you have no alternative.
+The command prints the readiness and spend endpoints it will use. Use HTTPS. Plain HTTP is accepted only on a loopback address, or on a private IPv4 address when you add `--allow-lan-http`. Plain HTTP exposes the key to anyone who can watch the network. Use an SSH tunnel if HTTPS is unavailable. Restores refuse archived LAN HTTP permission.
 
 3. Store the key. The command asks for the key with a hidden prompt, so do not type it on the command line:
 

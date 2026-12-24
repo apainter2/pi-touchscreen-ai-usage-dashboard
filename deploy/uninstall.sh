@@ -3,7 +3,7 @@
 # Settings, sign-ins, the gateway key and history are kept unless --purge is given.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
-units="ai-usage-collector.service ai-usage-kiosk.service ai-usage-display.service ai-usage-dashboard.service"
+units="ai-usage-receiver.service ai-usage-collector.service ai-usage-kiosk.service ai-usage-display.service ai-usage-dashboard.service"
 for unit in $units; do
   systemctl disable --now "$unit" 2>/dev/null || true
   rm -f "/etc/systemd/system/$unit"
@@ -20,7 +20,7 @@ rm -rf /opt/ai-usage-dashboard
 if [ "${1:-}" = --purge ]; then
   rm -rf /etc/ai-usage-dashboard /var/lib/ai-usage-dashboard /var/lib/dashboard-ingest /var/lib/dashboard-kiosk \
     /var/lib/dashboard-collector
-  for account in dashboard-collector dashboard-ingest dashboard-kiosk dashboard-display dashboard; do
+  for account in dashboard-receiver dashboard-collector dashboard-ingest dashboard-kiosk dashboard-display dashboard; do
     userdel "$account" 2>/dev/null || true
   done
   for group in dashboard-data dashboard-config; do

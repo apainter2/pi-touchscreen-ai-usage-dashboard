@@ -49,10 +49,10 @@ Each menu choice has a matching command. Run the commands with `sudo ai-usage-da
 | `display [--always-on on\|off] [--dim-after N] [--off-after N] [--normal-percent N] [--dim-percent N] [--reset]` | Show or change the display settings. |
 | `diagnostics` | Show the configuration state, the key state and the row counts. |
 
-Add `--restart` to `set-url`, `set-scope`, `label` or `currency` to restart the backend straight away:
+Place `--restart` before `set-url`, `set-scope`, `label` or `currency` to restart the backend straight away:
 
 ```bash
-sudo ai-usage-dashboard-setup label kitchen-panel --restart
+sudo ai-usage-dashboard-setup --restart label kitchen-panel
 ```
 
 Without `--restart`, the command prints the restart command to run later.
@@ -62,7 +62,8 @@ Without `--restart`, the command prints the restart command to run later.
 | Unit | Runs as | Purpose |
 |---|---|---|
 | `ai-usage-dashboard.service` | `dashboard` | The backend. It serves the page and its data on `127.0.0.1`, reads the gateway spend and removes old history. |
-| `ai-usage-collector.service` | `dashboard-collector` | Reads the Codex and Claude allowances, receives usage from other computers and writes it to the database. |
+| `ai-usage-collector.service` | `dashboard-collector` | Reads provider allowances, accepts metrics through a local socket and writes usage to the database. |
+| `ai-usage-receiver.service` | `dashboard-receiver` | Accepts telemetry on port 4318, validates remote TLS and report keys, and forwards usage through a Unix socket. |
 | `ai-usage-display.service` | `dashboard-display` | Controls the backlight and the touchscreen for the idle policy. |
 | `ai-usage-kiosk.service` | `dashboard-kiosk` | Runs the browser on the panel, under the Cage compositor. |
 
@@ -90,12 +91,14 @@ The messages name a state or an error type. They do not contain keys, addresses 
 
 ## Update
 
+Before updating, make a [backup](#backup) and keep a recoverable image of the device. If changing from an older receiver or a custom service override, read [migration](providers.md#migrate-from-http) first. Schedule a maintenance window and keep an independent SSH session available.
+
 Each release is installed next to the previous one. Settings, sign-ins, the gateway key and the history are kept.
 
 1. On the workstation, commit the change and create the archive:
 
 ```bash
-git archive --format=tar -o release.tar HEAD
+git -c core.autocrlf=false archive --format=tar -o release.tar HEAD
 ```
 
 2. Copy `release.tar` to the device, as described in [installation](installation.md#1-create-the-release-archive).
@@ -120,7 +123,7 @@ The installer restarts the services. Settings that are missing from the configur
 
 ## Rollback
 
-Before rolling back to a release without TLS, stop remote senders and run `sudo ai-usage-dashboard-setup computers --off`. A previous HTTP receiver must never be exposed with a current key.
+Automatic rollback requires two releases with the separate receiver service. The script checks this before switching releases. For older versions, use [offline recovery](#offline-recovery).
 
 Rollback returns to the release that was running before the last update. Settings and history are kept.
 
@@ -134,7 +137,11 @@ The script prints `now running RELEASE_ID` with the name of the release that is 
 
 2. Run the script again to return to the newer release.
 
-Rollback switches between the last two releases that ran. Older releases stay on the device under `/opt/ai-usage-dashboard/releases`. To return to one of them, run the installer again with its name. Rollback reports `no previous release` when the device has none.
+Rollback switches between the last two releases that ran. Older releases stay on the device under `/opt/ai-usage-dashboard/releases`. Use the matching installer only for a compatible release. Rollback reports `no previous release` when the device has none.
+
+## Offline recovery
+
+If the previous version lacks receiver isolation, keep remote senders stopped and block inbound port 4318. Restore the pre-upgrade device image offline, including any previous service overrides and file permissions. Confirm the listening address and TLS settings before reconnecting. Never expose a legacy HTTP listener with an active report key. Prefer reinstalling a current release and importing a trusted backup when possible.
 
 ## Backup
 
@@ -162,6 +169,14 @@ With remote reporting enabled, expect `issuer.pem`, `server.pem`, `server.key` a
 ### Restore a backup
 
 Restore only a trusted archive. Check its date and gateway settings privately. Restoring an old archive can reactivate a retired report key or an obsolete HTTP gateway. Missing optional secrets are removed from the destination. Remote reporting requires the standard report key path, a valid key, a matching TLS key pair and a valid issuer chain. An incomplete or expired set fails before services stop. Restore pre-TLS archives on an isolated, compatible installation first, then [migrate](providers.md#migrate-from-http) and save a new backup.
+
+An archived `allow_lan_http = true` is rejected before services stop, even if the old address is currently unused. A remote gateway must use HTTPS. HTTP is allowed for a loopback tunnel. For an archive with older gateway settings, use this recovery command once you have secured a current backup.
+
+```sh
+sudo ai-usage-dashboard-backup restore --disable-gateway < dashboard-backup.tar.gz
+```
+
+This restores history, clears the endpoint, resets the LAN HTTP permission and credential path and removes the gateway key from the restored system. The original archive remains sensitive. Follow [gateway setup](providers.md#litellm-set-up) with a verified HTTPS address and fresh key. This flag does not bypass telemetry certificate validation.
 
 The restore checks the archive structure, parses TOML, checks SQLite integrity and validates telemetry files before stopping services. Verify the certificate name against the intended host yourself. Services restart after installation. If a write fails, use the automatic recovery copy.
 

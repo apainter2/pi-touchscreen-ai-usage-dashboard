@@ -1,0 +1,35 @@
+[Unit]
+Description=AI usage telemetry receiver
+After=ai-usage-collector.service
+Wants=ai-usage-collector.service
+PartOf=ai-usage-collector.service
+
+[Service]
+Type=notify
+TimeoutStartSec=25
+User=dashboard-receiver
+Group=dashboard-receiver
+LoadCredential=collector.toml:/etc/ai-usage-dashboard/collector.toml
+Environment=PYTHONPATH=/opt/ai-usage-dashboard/current/companion PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -P -m ai_usage_companion.receiver
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/var/lib/dashboard-collector -/var/lib/ai-usage-dashboard -/etc/ai-usage-dashboard/litellm.key
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+MemoryMax=256M
+TasksMax=48
+
+[Install]
+WantedBy=multi-user.target

@@ -9,4 +9,5 @@
 - [x] Refresh documentation, diagrams and synthetic screenshots
 - [x] Complete independent review of the latest changes
 - [x] Require TLS for remote telemetry and validate restoration of its keys
-- [ ] Verify uninstall and installation on a clean operating system
+- [x] Test isolation, backup, rollback and uninstall in a disposable Linux filesystem
+- [ ] Verify installation and uninstall on a clean supported device

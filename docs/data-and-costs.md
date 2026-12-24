@@ -99,7 +99,7 @@ For each request, the device multiplies each token category by its rate and adds
 The default currency is US dollars. To show pounds sterling, set the currency:
 
 ```bash
-sudo ai-usage-dashboard-setup currency GBP --restart
+sudo ai-usage-dashboard-setup --restart currency GBP
 ```
 
 The pound rate is derived from the European Central Bank reference rates. It is the rate of pounds per US dollar, calculated from the euro rates of the day, and it is stored to six decimal places with its date. The panel shows the rate beside the token totals, for example `GBP at 0.75`.

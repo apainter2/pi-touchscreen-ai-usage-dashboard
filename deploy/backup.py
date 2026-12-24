@@ -26,16 +26,21 @@ import time
 import tomllib
 from pathlib import Path
 
-SERVICES = ("ai-usage-collector", "ai-usage-dashboard", "ai-usage-display", "ai-usage-kiosk")
+# The installed launcher uses isolated Python. Import only from this release.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from ai_usage_dashboard.config import parse_config
+from ai_usage_dashboard.setup_cli import edit_toml
+
+SERVICES = ("ai-usage-receiver", "ai-usage-collector", "ai-usage-dashboard", "ai-usage-display", "ai-usage-kiosk")
 MAX_BYTES = 2 * 1024**3
 # Name: (path, owner, group, mode, required)
 FILES = {
     "dashboard.toml": ("etc/ai-usage-dashboard", "root", "dashboard-config", 0o640, True),
     "collector.toml": ("etc/ai-usage-dashboard", "root", "dashboard-config", 0o640, True),
-    "report-key": ("etc/ai-usage-dashboard", "root", "dashboard-collector", 0o640, False),
-    "server.key": ("etc/ai-usage-dashboard", "root", "dashboard-collector", 0o640, False),
-    "server.pem": ("etc/ai-usage-dashboard", "root", "dashboard-collector", 0o644, False),
-    "issuer.pem": ("etc/ai-usage-dashboard", "root", "dashboard-collector", 0o644, False),
+    "report-key": ("etc/ai-usage-dashboard", "root", "dashboard-receiver", 0o640, False),
+    "server.key": ("etc/ai-usage-dashboard", "root", "dashboard-receiver", 0o640, False),
+    "server.pem": ("etc/ai-usage-dashboard", "root", "dashboard-receiver", 0o644, False),
+    "issuer.pem": ("etc/ai-usage-dashboard", "root", "dashboard-receiver", 0o644, False),
     "litellm.key": ("etc/ai-usage-dashboard", "dashboard", "dashboard", 0o600, False),
     # The collector's counters are saved first. Anything it repeats is ignored.
     "state.sqlite3": (
@@ -232,11 +237,38 @@ def _systemctl(*arguments: str) -> None:
     subprocess.run(["systemctl", *arguments], check=True, timeout=120)
 
 
-def restore(root: Path, source, *, chown=_chown, systemctl=_systemctl) -> Path | None:
+def check_gateway(folder: Path, found: list[str], disable: bool) -> None:
+    """An archived opt-in is not permission to resume sending a key over HTTP."""
+    path = folder / "dashboard.toml"
+    try:
+        text = path.read_text(encoding="utf-8")
+        if disable:
+            changes = {"base_url": "", "allow_lan_http": False,
+                       "credential_file": "/etc/ai-usage-dashboard/litellm.key"}
+            expected = tomllib.loads(text)
+            expected.setdefault("litellm", {}).update(changes)
+            text = edit_toml(text, "litellm", changes)
+            if tomllib.loads(text) != expected:
+                raise BackupError("cannot safely disable the gateway in this file")
+            path.write_text(text, encoding="utf-8")
+            if "litellm.key" in found:
+                found.remove("litellm.key")
+        settings = parse_config(tomllib.loads(text)).litellm
+    except (TypeError, ValueError, AttributeError) as error:
+        raise BackupError("invalid dashboard configuration") from error
+    if settings.allow_lan_http:
+        raise BackupError("unsafe LAN HTTP setting, use restore --disable-gateway")
+    if settings.credential_file != "/etc/ai-usage-dashboard/litellm.key" and settings.base_url:
+        raise BackupError("unsupported gateway key path, use restore --disable-gateway")
+
+
+def restore(root: Path, source, *, chown=_chown, systemctl=_systemctl,
+            disable_gateway=False) -> Path | None:
     """Replace the settings and history. Return the copy of what was there before."""
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         found = unpack(source, folder)  # Nothing is changed unless every file is good.
+        check_gateway(folder, found, disable_gateway)
         systemctl("stop", *SERVICES)
         try:
             previous = None
@@ -261,8 +293,8 @@ def restore(root: Path, source, *, chown=_chown, systemctl=_systemctl) -> Path |
 
 
 def main(argv: list[str]) -> int:
-    if argv not in (["save"], ["restore"]):
-        print("usage: ai-usage-dashboard-backup save > FILE | restore < FILE", file=sys.stderr)
+    if argv not in (["save"], ["restore"], ["restore", "--disable-gateway"]):
+        print("usage: ai-usage-dashboard-backup save > FILE | restore [--disable-gateway] < FILE", file=sys.stderr)
         return 2
     if os.geteuid() != 0:
         print("run as root", file=sys.stderr)
@@ -279,7 +311,7 @@ def main(argv: list[str]) -> int:
         else:
             if sys.stdin.isatty():
                 raise BackupError("send the archive to standard input")
-            previous = restore(Path("/"), sys.stdin.buffer)
+            previous = restore(Path("/"), sys.stdin.buffer, disable_gateway="--disable-gateway" in argv)
             print("Restored. The services have been started again.")
             if previous:
                 print(f"The data that was replaced is in {previous}")

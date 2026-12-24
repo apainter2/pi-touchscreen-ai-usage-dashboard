@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security
+
+- Isolated the network receiver from provider sign-ins and database access. Added listener readiness checks and restricted automatic rollback to compatible releases.
+- Refuse archived LAN HTTP gateway permissions. Use `restore --disable-gateway` for migration.
+- Added read-only GitHub Actions tests, source and history scanning and validation of deployment scripts.
+
 ### Added
 
 - TLS for remote telemetry, certificate provisioning and renewal, scoped PC setup and validated TLS backup and restore. Existing HTTP senders require migration.

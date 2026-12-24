@@ -33,6 +33,7 @@ sudo journalctl -u ai-usage-dashboard.service
 | `Codex: not changed: the Codex settings already use [otel]; edit them by hand`. | The Codex configuration already has its own `[otel]` table. | Edit the Codex configuration by hand, or remove the other `[otel]` settings, and run the script again. |
 | `Claude Code: not changed: the Claude Code settings file has an unexpected layout`. | The Claude Code settings file is not a JSON object. | Correct the file by hand, and run the script again. |
 | `not changed:` with `already sends metrics elsewhere`. | The program already exports its metrics to another system. The script does not replace that. | Keep the other system, or remove its settings by hand and run the script again. |
+| Receiver startup fails. | Missing TLS files, occupied port or unavailable collector socket. | Check `systemctl status ai-usage-receiver ai-usage-collector`, receiver group access to both private files and the collector runtime directory. Never make private files world-readable. |
 | TLS verification fails or the receiver cannot start. | Wrong issuer, expired certificate, missing files or a name mismatch. | Check both clocks, verify the certificate expiry and recopy the public issuer over SSH. See [TLS setup](providers.md#connect-a-computer). Never disable verification. |
 | Codex still sends nothing after `connect_pc.py`. | Codex was not restarted, so it still uses its old settings. | Quit Codex fully and open it again. |
 | A total shows `≥`. | Part of the period was not observed, or part of the cost could not be priced. The total is a lower bound. | Expected after the device or a computer was off. If it persists, check the collector and the connected computers. |
@@ -55,7 +56,7 @@ sudo journalctl -u ai-usage-dashboard.service
 
 | State | Cause | Action |
 |---|---|---|
-| `disabled`, or `LiteLLM not set up` | The base URL is empty. | Run `sudo ai-usage-dashboard-setup set-url https://gateway.example.invalid --restart`, or enter the gateway address in the setup menu. |
+| `disabled`, or `LiteLLM not set up` | The base URL is empty. | Run `sudo ai-usage-dashboard-setup --restart set-url https://gateway.example.invalid`, or enter the gateway address in the setup menu. |
 | `offline`, or `LiteLLM offline` | The gateway did not answer, or it timed out. | Check the address, the network and the gateway. While the gateway is offline, the device checks every 30 seconds and reads the spend again after it recovers. |
 | `invalid_address` | The name does not resolve, the certificate is not trusted, or the gateway answered with a redirect, which is never followed. | Check the spelling of the base URL and use the address that the gateway answers on directly, with a trusted HTTPS certificate. |
 | `key_missing` | The key file is absent, is not a regular file, is readable by other accounts, is empty, or holds characters that are not allowed. | Run `sudo ai-usage-dashboard-setup set-key`. |
@@ -63,14 +64,14 @@ sudo journalctl -u ai-usage-dashboard.service
 | `unsupported` | The gateway answered 404 or 405 for the readiness or spend route. | Check that the base URL points to the gateway, and that the gateway provides the route. |
 | `incomplete` | The gateway answer was too large, had an unexpected shape, repeated its pages, or had unreadable rows. Totals are then partial. | Check the gateway. The panel marks the totals with `≥` until a complete read succeeds. |
 | `checking` | A check or spend read is in progress. | Wait a few seconds and read the status again. |
-| Recorded totals are zero or missing. | The scope does not match the spend you expect, or no spend has been read yet. | Run `sudo ai-usage-dashboard-setup diagnostics` to check that the scope is set. If you are not sure it is correct, set it again with `set-scope`, add `--restart`, and check the figures after the next spend read. |
+| Recorded totals are zero or missing. | The scope does not match the spend you expect, or no spend has been read yet. | Run `sudo ai-usage-dashboard-setup diagnostics` to check that the scope is set. If you are not sure it is correct, set it again with `set-scope`, place `--restart` before the subcommand, and check the figures after the next spend read. |
 
 ## Installation and backup
 
 | Message or symptom | Cause | Action |
 |---|---|---|
 | `missing package: NAME` | A package named in the installer is not installed. | Install the package with the device's package manager, and run the installer again. |
-| `not a release archive` | The archive does not contain the dashboard source. | Create the archive with `git archive --format=tar -o release.tar HEAD` in the checkout. |
+| `not a release archive` | The archive does not contain the dashboard source. | Create the archive with `git -c core.autocrlf=false archive --format=tar -o release.tar HEAD` in the checkout. |
 | `invalid release ID` | The release name has characters other than letters, digits, dots, underscores or hyphens, or it starts with a dot. | Choose another name. |
 | `run as root` | A script was run without `sudo`. | Run the script with `sudo sh`. |
 | `only aarch64 is supported` | The Codex and Claude Code installer was run on a different kind of computer. | Run the installer on the 64-bit Arm device. |

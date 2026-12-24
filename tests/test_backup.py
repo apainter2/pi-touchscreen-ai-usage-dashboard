@@ -1,5 +1,7 @@
 import importlib.util
 import io
+import ipaddress
+import tomllib
 import os
 import test_support
 from ai_usage_dashboard.setup_cli import Setup
@@ -36,6 +38,8 @@ class BackupTests(unittest.TestCase):
                 conn.execute("INSERT INTO item VALUES (?)", (text,))
                 conn.commit()
                 self.addCleanup(conn.close)  # Keep the write-ahead log in place.
+            elif name == "dashboard.toml":
+                path.write_text(f'[server]\ndevice_label = "{text}"\n')
             else:
                 path.write_text(f'value = "{text}"\n')
 
@@ -119,6 +123,31 @@ class BackupTests(unittest.TestCase):
         self.restore(self.other, self.save())
         for name in ("report-key", "litellm.key"):
             self.assertFalse(backup._path(self.other, name).exists())
+
+    def test_restore_requires_secure_gateway_before_stopping_services(self):
+        path = backup._path(self.root, "dashboard.toml")
+        host = ipaddress.ip_network("10.0.0.0/8")[5]
+        path.write_text(f'[litellm]\nbase_url = "http://{host}"\n'
+                        'allow_lan_http = true\nscope_id = "example"\n')
+        archive = self.save()
+        with self.assertRaisesRegex(backup.BackupError, "disable-gateway"):
+            self.restore(self.other, archive)
+        self.assertEqual(self.calls, [])
+        self.assertFalse(self.other.exists())
+        self.fill(self.other, "previous")
+        backup.restore(self.other, io.BytesIO(archive), disable_gateway=True,
+                       chown=lambda *_: None, systemctl=lambda *_: None)
+        restored = tomllib.loads(backup._path(self.other, "dashboard.toml").read_text())
+        self.assertEqual(restored["litellm"]["base_url"], "")
+        self.assertFalse(restored["litellm"]["allow_lan_http"])
+        self.assertFalse(backup._path(self.other, "litellm.key").exists())
+
+    def test_https_and_loopback_gateway_restore(self):
+        for url in ("https://gateway.example.invalid", "http://127.0.0.1:4000"):
+            backup._path(self.root, "dashboard.toml").write_text(
+                f'[litellm]\nbase_url = "{url}"\nscope_id = "example"\n')
+            self.restore(self.other, self.save())
+            self.assertTrue(backup._path(self.other, "litellm.key").exists())
 
     def test_restore_on_a_new_device(self):
         expected = self.values(self.root)

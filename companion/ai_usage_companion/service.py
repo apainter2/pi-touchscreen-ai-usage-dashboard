@@ -6,19 +6,17 @@ import fcntl
 import ipaddress
 import logging
 import os
-import ssl
 import threading
 import time
 from collections.abc import Callable
 from contextlib import contextmanager
 from datetime import UTC, datetime
-from pathlib import Path
 
 from . import claude_limits
 from .claude import ClaudeCollector, Receiver
 from .codex import CodexCollector
 from .codex_metrics import CodexMetrics
-from .config import Config, ConfigError, read_key
+from .config import Config, ConfigError
 from .limits import read_rate_limits, records_from, resolve_binary
 from .state import DATABASE, State
 from .transfer import Transfer, next_delay
@@ -119,23 +117,18 @@ class Service:
         self.state.set("receiver", "disabled")
         if self.claude:
             try:
-                key = None
-                tls = None
-                if not ipaddress.ip_address(self.config.listen_host).is_loopback:
-                    key = read_key(self.config.key_file)
-                    folder = Path(self.config.key_file).parent
-                    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-                    tls.minimum_version = ssl.TLSVersion.TLSv1_2
-                    tls.load_cert_chain(folder / "server.pem", folder / "server.key", password="")
-                receiver = Receiver(
-                    self.config.listen_host,
-                    self.config.listen_port,
-                    self.claude,
-                    key,
-                    CodexMetrics(self.state, self.clock_ms) if self.codex else None,
-                    tls=tls,
-                )
+                codex = CodexMetrics(self.state, self.clock_ms) if self.codex else None
+                if os.environ.get("DASHBOARD_SEPARATE_RECEIVER") == "1":
+                    from .receiver import Inbox
+                    receiver = Inbox([self.claude, codex] if codex else [self.claude])
+                elif ipaddress.ip_address(self.config.listen_host).is_loopback:
+                    receiver = Receiver(self.config.listen_host, self.config.listen_port,
+                                        self.claude, codex=codex)
+                else:
+                    raise ConfigError("network reporting requires the separate receiver service")
             except (OSError, ConfigError):
+                if os.environ.get("DASHBOARD_SEPARATE_RECEIVER") == "1" or not ipaddress.ip_address(self.config.listen_host).is_loopback:
+                    raise
                 _log.error("the receiver could not listen")
                 self.state.set("receiver", "failed")
             else:

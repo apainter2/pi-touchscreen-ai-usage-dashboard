@@ -3,11 +3,11 @@
 The device has two configuration files, both in `/etc/ai-usage-dashboard`:
 
 - `dashboard.toml` configures the backend, the storage, the LiteLLM gateway, the display and the currency.
-- `collector.toml` configures the collector that reads the allowances, receives usage from other computers and writes it to the database.
+- `collector.toml` configures the collector and the separate network receiver. Only the collector has access to provider sign-ins and the usage database.
 
 The installer creates both files from the examples in the release only if they do not exist. The owner is `root` and the group is `dashboard-config`, with mode `0640`.
 
-Prefer the setup command over editing these files. The command checks the whole file before it replaces it and keeps your comments. See [operations](operations.md#setup-menu). Changes to `dashboard.toml` take effect after `ai-usage-dashboard.service` restarts. Changes to `collector.toml` take effect after `ai-usage-collector.service` restarts.
+Prefer the setup command over editing these files. The command checks the whole file before it replaces it and keeps your comments. See [operations](operations.md#setup-menu). Changes to `dashboard.toml` take effect after `ai-usage-dashboard.service` restarts. After editing `collector.toml`, restart both `ai-usage-collector.service` and `ai-usage-receiver.service`. The receiver reads a systemd credential copy at startup. The standalone SSH companion accepts loopback telemetry only.
 
 Unknown sections and keys are rejected. Missing keys take the defaults shown below. Error messages name the setting and never repeat its value.
 
@@ -106,7 +106,7 @@ The SSH settings `ssh_target` and `identity_file` belong to the optional worksta
 | `enabled` | `true` | `true` or `false` | Turns on the Claude collector. |
 | `listen_host` | `127.0.0.1` | A loopback address literal, or an IPv4 address when `key_file` is set | The address of the telemetry receiver. The setup command `computers` sets `0.0.0.0` to accept other computers. |
 | `listen_port` | `4318` | 0 to 65535 | The port of the telemetry receiver. The PC helper expects 4318. Remote connections require TLS 1.2 or later. |
-| `key_file` | not set | An absolute path | The file that holds the report key. The collector loads `server.pem` and `server.key` from its directory when listening beyond loopback. Other computers must send this key in the `X-Report-Key` header. The setup command `computers` sets it to `/etc/ai-usage-dashboard/report-key`. |
+| `key_file` | not set | An absolute path | The file that holds the report key. The receiver loads `server.pem` and `server.key` from its directory when listening beyond loopback. Other computers must send this key in the `X-Report-Key` header. The setup command `computers` sets it to `/etc/ai-usage-dashboard/report-key`. |
 | `plan` | `pro` | Up to 64 characters | The plan name shown beside the Claude allowances. |
 | `claude_binary` | `/opt/ai-usage-dashboard/tools/claude` | A path | The Claude Code program that reads the allowances with `/usage`. If the setting is removed, the Claude allowances are not read. |
 | `limits_interval_seconds` | `300` | 60 to 86400 | Seconds between readings of the Claude allowances. |

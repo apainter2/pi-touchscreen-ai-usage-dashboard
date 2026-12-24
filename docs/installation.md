@@ -4,7 +4,7 @@ This guide installs the dashboard on the Raspberry Pi from a release archive. Ru
 
 Upgrades keep your settings, sign-ins, gateway key and history. The installer never replaces them.
 
-For existing HTTP senders, follow the [TLS migration procedure](providers.md#migrate-from-http) before upgrading.
+For existing HTTP senders or a custom TLS override, follow the [TLS migration procedure](providers.md#migrate-from-http) before upgrading.
 
 ## Before you start
 
@@ -21,7 +21,7 @@ Run these steps on the workstation, in the project checkout.
 2. Create the archive:
 
 ```bash
-git archive --format=tar -o release.tar HEAD
+git -c core.autocrlf=false archive --format=tar -o release.tar HEAD
 ```
 
 3. Copy `release.tar` to the device. For example, with `scp`:
@@ -53,7 +53,7 @@ The installer does the following:
 - It unpacks the release to `/opt/ai-usage-dashboard/releases/RELEASE_ID` and makes it the current release.
 - It creates `dashboard.toml` and `collector.toml` only if they do not exist.
 - It installs the setup, backup and sign-in commands.
-- It enables and starts the four services.
+- It enables and starts five services, including an isolated telemetry receiver.
 
 Use a new `RELEASE_ID` for each release. If the name already exists, the installer does not replace that release.
 
@@ -83,7 +83,7 @@ Sign in to Codex and Claude on the device. See [providers](providers.md#codex-an
 sudo ai-usage-dashboard-setup status
 ```
 
-The first line shows `ai-usage-dashboard.service: active` when the backend runs. Each `collector` line shows when a provider was last observed. A provider that has not been signed in shows `never observed`.
+Check that `ai-usage-receiver.service` is active as well. A successful start with metrics enabled requires a bound listener and a response from the collector socket. The first line shows `ai-usage-dashboard.service: active` when the backend runs. Each `collector` line shows when a provider was last observed. A provider that has not been signed in shows `never observed`.
 
 2. Check the configuration and the database:
 
@@ -108,7 +108,7 @@ sudo sh /opt/ai-usage-dashboard/current/deploy/uninstall.sh
 
 This keeps the settings, the Codex and Claude sign-ins, the gateway key and the history.
 
-To remove everything, including the settings, sign-ins, keys, history and service accounts, add `--purge`. This cannot be undone:
+Backups outside the installation remain sensitive after removal. To purge the installation, including the settings, sign-ins, keys, history and service accounts, add `--purge`. This cannot be undone:
 
 ```bash
 sudo sh /opt/ai-usage-dashboard/current/deploy/uninstall.sh --purge

@@ -6,7 +6,7 @@ Use this checklist for each release. The maintainer runs it. Record the result o
 
 1. Confirm that the branch has been merged and that the default branch holds the release candidate.
 2. Confirm that the working tree is clean. The release archive contains the committed state of `HEAD` only.
-3. Run the unit tests:
+3. Verify that the private security reporting channel works, review branch protection and check the results of automated tests and secret scans. Run the unit tests:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -29,7 +29,7 @@ python scripts/check_privacy.py
 1. Create the archive from the committed commit:
 
 ```bash
-git archive --format=tar -o release.tar HEAD
+git -c core.autocrlf=false archive --format=tar -o release.tar HEAD
 ```
 
 2. Check that the archive holds the installer and the program:
@@ -68,7 +68,7 @@ sudo ai-usage-dashboard-setup diagnostics
 
 ## If the release fails
 
-1. If the previous release lacks TLS, first stop remote exporters and disable network ingestion with `sudo ai-usage-dashboard-setup computers --off`. Then roll back to the previous release.
+1. For older versions without receiver isolation use [offline recovery](operations.md#offline-recovery). Otherwise roll back to the previous release.
 
 ```bash
 sudo sh /opt/ai-usage-dashboard/current/deploy/rollback.sh

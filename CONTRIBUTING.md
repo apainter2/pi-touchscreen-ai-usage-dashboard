@@ -47,6 +47,10 @@ python3 scripts/demo_server.py --scenario online --port 8790
 
 The scenarios are `online`, `offline`, `reset`, `many`, `stale`, `empty`, `pounds` (large costs) and `dollars`. All except `dollars` show pounds sterling. Open `http://127.0.0.1:8790/` in a browser. The capture script in `scripts/capture_screenshots.cjs` renders the screenshots at 800 × 480. See the [screenshots guide](docs/screenshots/README.md).
 
+## Automated checks
+
+GitHub Actions runs the tests on Python 3.13 and 3.14, validates packaging and checks tracked files and Git history. Jobs have read-only repository access. The one historical Gitleaks fingerprint identifies a synthetic fixture in the initial snapshot. The fixture now generates its value at runtime. Never suppress a whole detector or file. Keep new credentials out of test data, screenshots and logs.
+
 ## Submit a change
 
 1. Make the change, with tests for any behaviour that changes.
