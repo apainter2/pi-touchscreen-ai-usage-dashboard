@@ -95,13 +95,8 @@ Before updating, make a [backup](#backup) and keep a recoverable image of the de
 
 Each release is installed next to the previous one. Settings, sign-ins, the gateway key and the history are kept.
 
-1. On the workstation, commit the change and create the archive:
-
-```bash
-git -c core.autocrlf=false archive --format=tar -o release.tar HEAD
-```
-
-2. Copy `release.tar` to the device, as described in [installation](installation.md#1-create-the-release-archive).
+1. Select the new version on the GitHub **Releases** page. Read the release notes and migration requirements.
+2. [Download both assets and verify the checksum on the device](installation.md#1-download-and-verify-the-release). Stop if verification fails.
 
 3. On the device, extract the installer and run it. Use a new release name:
 

@@ -24,9 +24,23 @@ python scripts/check_privacy.py
 8. If the screenshots changed, render them again with the capture script, and check the captions in the [screenshots guide](screenshots/README.md).
 9. Confirm that the pricing table in `src/ai_usage_dashboard/pricing.json` has a current date and that its sources are listed.
 
-## Create the release archive
+## Publish a version
 
-1. Create the archive from the committed commit:
+Set `project.version` in `pyproject.toml` and use a heading such as `## v0.1.0 - 2026-12-24` in the changelog. The text below that heading becomes public release notes. Leave a separate `Unreleased` heading for future changes.
+
+After review and merge, check that GitHub main has passed the test matrix, privacy checks and CodeQL. Review open security alerts. From a clean checkout of the public repository, substitute the new version and push just the version tag. This publishes automatically.
+
+```bash
+git fetch origin main
+git tag v0.1.0 origin/main
+git push origin refs/tags/v0.1.0
+```
+
+The **Publish dashboard** workflow repeats tests and privacy scans. Only its publishing job has write access. It checks the tag against main, the package version and the changelog, then creates `release.tar` and `release.tar.sha256`. Download both assets, verify the checksum and compare the archive contents with the tagged tree. If a run fails, inspect the failing job before retrying. Never move a published tag or overwrite a published asset.
+
+## Local archive check
+
+1. Create an archive from the reviewed checkout for testing:
 
 ```bash
 git -c core.autocrlf=false archive --format=tar -o release.tar HEAD

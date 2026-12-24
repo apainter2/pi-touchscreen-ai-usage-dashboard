@@ -2,9 +2,15 @@
 
 ## Unreleased
 
+## v0.1.0 - 2026-12-24
+
+The first public release brings Codex and Claude Code usage, allowance resets and LiteLLM spend to a 7-inch Raspberry Pi touchscreen. It targets 64-bit Raspberry Pi OS with Python 3.13 and an 800 × 480 display.
+
+**Upgrading an existing installation?** Back up the device first. Follow the migration instructions in the installation guide for HTTP senders or custom TLS wrappers. Automatic rollback requires two releases with the isolated receiver.
+
 ### Verification
 
-- Verified an upgrade from a custom TLS receiver on an existing Raspberry Pi installation. All five services started automatically after reboot. New Windows Codex and Linux (WSL) Claude Code reports over TLS 1.3 matched the clients' token counts. The gateway check succeeded. Remote plaintext and missing-key requests were rejected.
+- Before the final TLS helper refactor, verified an upgrade from a custom TLS receiver on an existing Raspberry Pi installation. All five services started automatically after reboot. New Windows Codex and Linux (WSL) Claude Code reports over TLS 1.3 matched the clients' token counts. The gateway check succeeded. Remote plaintext and missing-key requests were rejected.
 - Checked the upgraded backup and database integrity. A fresh operating system installation, a full spare-card restore and physical touch input after this upgrade remain unverified.
 
 ### Security
@@ -16,6 +22,7 @@
 
 ### Added
 
+- Versioned installer archives with SHA-256 checksums, published after automated tests and secret scans.
 - TLS for remote telemetry, certificate provisioning and renewal, scoped PC setup and validated TLS backup and restore. Existing HTTP senders require migration.
 
 - Touchscreen page for an 800 × 480 panel, with allowance bars for Codex and Claude, reset times and a marker for the elapsed share of each window.

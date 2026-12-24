@@ -13,22 +13,26 @@ For existing HTTP senders or a custom TLS override, follow the [TLS migration pr
 
 The installer checks the packages and stops with `missing package: NAME` if one is not installed.
 
-## 1. Create the release archive
+## 1. Download and verify the release
 
-Run these steps on the workstation, in the project checkout.
+On the GitHub project page, open **Releases** and select **v0.1.0**. Under **Assets**, download `release.tar` and `release.tar.sha256` from the same release into an empty directory. The automatic **Source code** downloads have a different layout.
 
-1. Commit the change you want to release. The archive contains the committed state of `HEAD` only, so uncommitted changes are not included.
-2. Create the archive:
-
-```bash
-git -c core.autocrlf=false archive --format=tar -o release.tar HEAD
-```
-
-3. Copy `release.tar` to the device. For example, with `scp`:
+If you downloaded the files on a workstation, copy both to an empty directory on the device. Replace the example SSH destination with your own.
 
 ```bash
-scp release.tar operator@dashboard.example.invalid:
+ssh operator@dashboard.example.invalid 'mkdir dashboard-v0.1.0'
+scp release.tar release.tar.sha256 operator@dashboard.example.invalid:dashboard-v0.1.0/
 ```
+
+On the device, change into the download directory (`cd ~/dashboard-v0.1.0` for the example). Check the archive before extracting or running anything.
+
+```bash
+sha256sum -c release.tar.sha256
+```
+
+Continue only if you see `release.tar: OK`. If verification fails, stop and download both files again from the official release. A checksum detects a damaged or mismatched download. It does not authenticate the publisher independently.
+
+For a build from a reviewed checkout, see the [release checklist](release-checklist.md#local-archive-check).
 
 ## 2. Install the release
 
@@ -40,10 +44,10 @@ Run these steps on the device, in the directory that holds `release.tar`.
 tar -xf release.tar deploy/install.sh
 ```
 
-2. Run the installer. Replace `RELEASE_ID` with a name for this release. Use only letters, digits, dots, underscores and hyphens, and do not start the name with a dot. For example, `2026.12.23` is a valid name.
+2. Run the installer. Use `v0.1.0` for this release. For a different build, replace `v0.1.0` with a unique release name. Use only letters, digits, dots, underscores and hyphens, and do not start the name with a dot. For example, `2026.12.23` is a valid name.
 
 ```bash
-sudo sh deploy/install.sh RELEASE_ID < release.tar
+sudo sh deploy/install.sh v0.1.0 < release.tar
 ```
 
 The installer does the following:

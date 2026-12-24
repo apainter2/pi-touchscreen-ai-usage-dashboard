@@ -36,13 +36,13 @@ After installation or an upgrade, [verify automatic startup and live reporting](
 - The packages `cage`, `chromium`, `fonts-liberation2` and `python3` on the device.
 - A Codex and a Claude Code account to sign in with on the device, if you want their allowances.
 - Optional: a LiteLLM gateway and a key with access to its spend logs route.
-- A workstation with Git, to create the release archive, and SSH access to an account on the device that can use `sudo`.
+- SSH access to an account on the device that can use `sudo`. Git is optional for a published release.
 
 ## Quick start
 
 Upgrading an earlier installation? Read the [receiver migration steps](docs/providers.md#migrate-from-http) and [recovery instructions](docs/operations.md#offline-recovery) before replacing services.
 
-1. Install the release on the device. See [installation](docs/installation.md).
+1. Open **Releases** on the GitHub project page. Download `release.tar` and `release.tar.sha256` from **v0.1.0**. [Verify the checksum and install](docs/installation.md#1-download-and-verify-the-release).
 2. Install the Codex and Claude Code programs on the device. See [installation](docs/installation.md#3-install-the-codex-and-claude-code-programs).
 3. Sign in to Codex and Claude on the device. See [providers](docs/providers.md#codex-and-claude-limits-on-the-device).
 4. Optional: set up LiteLLM. See [providers](docs/providers.md#litellm-set-up).

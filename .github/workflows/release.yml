@@ -1,0 +1,74 @@
+name: Publish dashboard
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/checks.yml
+
+  publish:
+    needs: verify
+    if: github.ref_type == 'tag' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the tag and prepare release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/main)"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$(git rev-parse HEAD)"
+          python3 -I - <<'PY'
+          import os, pathlib, tomllib
+          tag = os.environ["GITHUB_REF_NAME"]
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]
+          if tag != "v" + project["version"]:
+              raise SystemExit("Tag and project version differ")
+          text = pathlib.Path("CHANGELOG.md").read_text()
+          heading = "## " + tag + " - "
+          sections = [s for s in text.split("\n## ") if ("## " + s).startswith(heading)]
+          if len(sections) != 1 or not sections[0].partition("\n")[2].strip():
+              raise SystemExit("Expected one nonempty changelog entry for this release")
+          url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/blob/{tag}'
+          notes = (f"[Installation]({url}/docs/installation.md) · [Upgrade and recovery]({url}/docs/operations.md)\n\n"
+                   "Download both **release.tar** and **release.tar.sha256**. In an empty directory "
+                   "run `sha256sum -c release.tar.sha256` before extracting the installer. "
+                   "GitHub's automatic source archives use a different directory layout.\n\n"
+                   + sections[0].partition("\n")[2].strip() + "\n")
+          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "notes.md").write_text(notes)
+          PY
+      - name: Package only the committed tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c core.autocrlf=false archive --format=tar -o "$RUNNER_TEMP/release.tar" HEAD
+          cd "$RUNNER_TEMP"
+          tar -tf release.tar deploy/install.sh deploy/systemd/ai-usage-receiver.service src/ai_usage_dashboard/__main__.py
+          sha256sum release.tar > release.tar.sha256
+          sha256sum -c release.tar.sha256
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$(git rev-parse HEAD)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$(git rev-parse HEAD)"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Pi Touchscreen AI Usage Dashboard $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/release.tar" "$RUNNER_TEMP/release.tar.sha256"

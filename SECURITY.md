@@ -4,7 +4,7 @@
 
 For a public repository, use **Security → Report a vulnerability** when available. For a private project, contact the maintainer through the private channel used to arrange access. If neither is available, request a private contact channel without describing the finding. Include the affected release, impact and a minimal synthetic example in the private report. Do not include the exposed value in an issue, pull request or commit message.
 
-Before making the project public, arrange a monitored private reporting channel. Enable GitHub private vulnerability reporting when available and verify the form from a separate account. Enable secret scanning and push protection where supported and require successful checks on the default branch when the plan permits.
+Maintain private vulnerability reporting, secret scanning, push protection and required checks on the default branch. Report any unexpected release asset or checksum mismatch privately.
 
 ## Rules
 
