@@ -15,16 +15,16 @@ The installer checks the packages and stops with `missing package: NAME` if one 
 
 ## 1. Download and verify the release
 
-On the GitHub project page, open **Releases** and select **v0.1.0**. Under **Assets**, download `release.tar` and `release.tar.sha256` from the same release into an empty directory. The automatic **Source code** downloads have a different layout.
+On the GitHub project page, open **Releases** and select **v1.0.0**. Under **Assets**, download `release.tar` and `release.tar.sha256` from the same release into an empty directory. The automatic **Source code** downloads have a different layout.
 
 If you downloaded the files on a workstation, copy both to an empty directory on the device. Replace the example SSH destination with your own.
 
 ```bash
-ssh operator@dashboard.example.invalid 'mkdir dashboard-v0.1.0'
-scp release.tar release.tar.sha256 operator@dashboard.example.invalid:dashboard-v0.1.0/
+ssh operator@dashboard.example.invalid 'mkdir dashboard-v1.0.0'
+scp release.tar release.tar.sha256 operator@dashboard.example.invalid:dashboard-v1.0.0/
 ```
 
-On the device, change into the download directory (`cd ~/dashboard-v0.1.0` for the example). Check the archive before extracting or running anything.
+On the device, change into the download directory (`cd ~/dashboard-v1.0.0` for the example). Check the archive before extracting or running anything.
 
 ```bash
 sha256sum -c release.tar.sha256
@@ -44,10 +44,10 @@ Run these steps on the device, in the directory that holds `release.tar`.
 tar -xf release.tar deploy/install.sh
 ```
 
-2. Run the installer. Use `v0.1.0` for this release. For a different build, replace `v0.1.0` with a unique release name. Use only letters, digits, dots, underscores and hyphens, and do not start the name with a dot. For example, `2026.12.23` is a valid name.
+2. Run the installer. Use `v1.0.0` for this release. For a different build, replace `v1.0.0` with a unique release name. Use only letters, digits, dots, underscores and hyphens, and do not start the name with a dot. For example, `2026.12.23` is a valid name.
 
 ```bash
-sudo sh deploy/install.sh v0.1.0 < release.tar
+sudo sh deploy/install.sh v1.0.0 < release.tar
 ```
 
 The installer does the following:

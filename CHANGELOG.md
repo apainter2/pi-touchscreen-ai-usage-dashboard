@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.0.0 - 2027-01-01
+
+This version makes the display settings clearer and adds control of the dimmed brightness from the touchscreen.
+
+**Upgrading?** Back up the device first. Settings, sign-ins and history are kept. Upgrades from v0.1.0 need no migration. For older installations, follow the migration instructions in the installation guide.
+
+### Verification
+
+- Installed the same dashboard code on an existing Raspberry Pi running v0.1.0. All five services started without warnings, and the saved settings were kept.
+- A fresh operating system installation, a full spare-card restore and a reboot on this version remain unverified.
+
 ### Added
 
 - Dimmed brightness control on the Display page.
