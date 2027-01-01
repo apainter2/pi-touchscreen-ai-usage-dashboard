@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The turn-off setting on the Display page now says that it counts total idle time. The timers work as before.
+
 ## v0.1.0 - 2026-12-24
 
 The first public release brings Codex and Claude Code usage, allowance resets and LiteLLM spend to a 7-inch Raspberry Pi touchscreen. It targets 64-bit Raspberry Pi OS with Python 3.13 and an 800 × 480 display.

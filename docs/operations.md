@@ -265,7 +265,7 @@ The panel dims and turns off after a period of idle time. Idle time is the time 
 | Brightness | 100% | Brightness in use, as a percentage of the panel maximum. The page offers steps of 5% from 10%. |
 | Always on | off | Turns both timeouts off. |
 | Dim after | 30 minutes | Idle time before the panel dims. |
-| Turn off after | 45 minutes | Total idle time before the backlight turns off. It must be longer than the dim time. |
+| Turn off after (total idle time) | 45 minutes | Idle time before the backlight turns off, counted from the last touch and not from dimming. It must be longer than the dim time. |
 | Dimmed brightness | 65% | Brightness while dimmed, as a percentage of the normal brightness. |
 
 You can change the brightness in use, the Always on setting and the two times on the panel. Touch the `Display` button, change the values and select `Save`. Use the setup menu, choice `9`, or this command, to change any value from a computer:
