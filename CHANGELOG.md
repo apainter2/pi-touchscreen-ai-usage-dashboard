@@ -9,6 +9,7 @@
 ### Changed
 
 - The Display page on the panel shows the panel state only when something is wrong. The view from a computer always shows it.
+- The settings on the Display page have more space between them when the panel state is hidden.
 - The brightness setting on the Display page is now named Brightness in use.
 - The turn-off setting on the Display page now says that it counts total idle time. The timers work as before.
 
