@@ -3,7 +3,7 @@ import os
 import unittest
 
 from test_support import HOUR, NOW, DatabaseCase, counter, heartbeat
-from ai_usage_dashboard import api, gateway, storage
+from ai_usage_dashboard import __version__, api, gateway, storage
 from ai_usage_dashboard.config import Config, ConfigError, LiteLLMConfig, ServerConfig
 
 T0 = NOW - HOUR
@@ -34,6 +34,7 @@ class ApiTests(DatabaseCase):
 
     def test_empty_database(self):
         result = self.build()
+        self.assertEqual(result["version"], __version__)
         self.assertTrue(result["stale"])
         self.assertIsNone(result["last_success_ms"])
         usage = result["providers"]["claude"]["usage"]

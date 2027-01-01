@@ -26,14 +26,14 @@ python scripts/check_privacy.py
 
 ## Publish a version
 
-Set `project.version` in `pyproject.toml` and use a heading such as `## v1.0.0 - 2027-01-01` in the changelog. The text below that heading becomes public release notes. Leave a separate `Unreleased` heading for future changes.
+Set `project.version` in `pyproject.toml`, and the same `__version__` in `src/ai_usage_dashboard/__init__.py` and `companion/ai_usage_companion/__init__.py`. Use a heading such as `## v1.1.0 - 2027-01-01` in the changelog. The text below that heading becomes public release notes. Leave a separate `Unreleased` heading for future changes.
 
 After review and merge, check that GitHub main has passed the test matrix, privacy checks and CodeQL. Review open security alerts. From a clean checkout of the public repository, substitute the new version and push just the version tag. This publishes automatically.
 
 ```bash
 git fetch origin main
-git tag v1.0.0 origin/main
-git push origin refs/tags/v1.0.0
+git tag v1.1.0 origin/main
+git push origin refs/tags/v1.1.0
 ```
 
 The **Publish dashboard** workflow repeats tests and privacy scans. Only its publishing job has write access. It checks the tag against main, the package version and the changelog, then creates `release.tar` and `release.tar.sha256`. Download both assets, verify the checksum and compare the archive contents with the tagged tree. If a run fails, inspect the failing job before retrying. Never move a published tag or overwrite a published asset.

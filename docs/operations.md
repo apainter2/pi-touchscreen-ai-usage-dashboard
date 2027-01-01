@@ -35,7 +35,7 @@ Each menu choice has a matching command. Run the commands with `sudo ai-usage-da
 
 | Command | Purpose |
 |---|---|
-| `status` | Show the service state and the collectors. |
+| `status` | Show the installed version, the service state and the collectors. |
 | `endpoints` | Show the readiness and spend endpoints. |
 | `set-url URL [--allow-lan-http]` | Set the LiteLLM base URL. |
 | `set-scope {key,user} SCOPE_ID` | Set the reporting scope. |

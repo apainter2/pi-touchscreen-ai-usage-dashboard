@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from dataclasses import asdict
 from decimal import Decimal
 
-from . import currency, pricing, storage
+from . import __version__, currency, pricing, storage
 from .config import Config, ConfigError, DisplayConfig
 from .gateway import GatewayPoller
 from .ingest import GATEWAY_PROVIDER
@@ -217,6 +217,7 @@ def build_dashboard(
     ]
     last = max((value for value in successes if value is not None), default=None)
     return {
+        "version": __version__,
         "now_ms": now_ms,
         "window_hours": window_hours,
         "device_label": config.server.device_label,

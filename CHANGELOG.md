@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v1.1.0 - 2027-01-01
+
+This version shows which release is installed.
+
+**Upgrading?** Back up the device first. Settings, sign-ins and history are kept. Upgrades from v0.1.0 or later need no migration. For older installations, follow the migration instructions in the installation guide.
+
+### Added
+
+- Installed version on the information page and in the `status` command.
+
 ## v1.0.0 - 2027-01-01
 
 This version makes the display settings clearer and adds control of the dimmed brightness from the touchscreen.

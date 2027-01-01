@@ -22,7 +22,7 @@ The same view for the last 5 days, selected with the `Last 5 days` button. The L
 
 ![About this data panel](information.png)
 
-The information panel, opened with the `i` button. It states the scope of the figures, the source and the time of the last observation for each provider, when a connected computer last reported, the coverage, and the caveats of the cost estimates.
+The information panel, opened with the `i` button. It states the installed version, the scope of the figures, the source and the time of the last observation for each provider, when a connected computer last reported, the coverage, and the caveats of the cost estimates.
 
 ### Display settings
 

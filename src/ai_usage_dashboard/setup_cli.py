@@ -28,7 +28,7 @@ from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import urlencode
 
-from . import gateway, storage
+from . import __version__, gateway, storage
 from .config import CURRENCIES, Config, ConfigError, is_lan_http, parse_config
 
 CONFIG_PATH = "/etc/ai-usage-dashboard/dashboard.toml"
@@ -204,6 +204,7 @@ class Setup:
     # Actions
 
     def status(self) -> None:
+        self.say(f"version: {__version__}")
         code, state = self.run(["systemctl", "is-active", SERVICE])
         self.say(f"{SERVICE}: {state if code == 0 or state else 'unknown'}")
         code, state = self.run(["systemctl", "is-active", RECEIVER])

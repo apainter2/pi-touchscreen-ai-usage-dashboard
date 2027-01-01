@@ -10,7 +10,7 @@ from unittest import mock
 
 from test_support import NOW
 
-from ai_usage_dashboard import setup_cli, storage
+from ai_usage_dashboard import __version__, setup_cli, storage
 from ai_usage_dashboard.config import load_config
 
 SECRET = "sk-test-canary"
@@ -68,6 +68,18 @@ class SetupCase(unittest.TestCase):
         self.setup.set_scope("key", SCOPE)
         self.setup.set_url(URL)
         self.setup.set_key()
+
+    def test_status_starts_with_the_version(self):
+        self.setup.status()
+        self.assertEqual(self.output[0], f"version: {__version__}")
+        self.assertIn("ai-usage-dashboard.service: active", self.output)
+
+    def test_every_version_matches_the_project(self):
+        root = Path(__file__).resolve().parents[1]
+        project = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+        companion = (root / "companion/ai_usage_companion/__init__.py").read_text()
+        self.assertEqual(__version__, project)
+        self.assertIn(f'__version__ = "{project}"', companion)
 
     def test_computers_need_a_key_that_can_be_replaced(self):
         collector = self.root / "collector.toml"

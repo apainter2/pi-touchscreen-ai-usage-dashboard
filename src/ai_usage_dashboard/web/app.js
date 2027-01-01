@@ -378,6 +378,7 @@ function openModels(provider) {
 
 function openInfo() {
   openDetail('About this data', (body) => {
+    add(body, 'p', 'Dashboard version ' + (latest?.version ?? 'unknown'));
     add(body, 'h3', 'Scope');
     add(body, 'p', 'Allowances are account limits. Token totals cover Codex and Claude Code sessions on this device and on the computers connected to it. Other devices, web and mobile chats, and sessions from before a computer was connected are not included. LiteLLM figures cover one configured key or user.');
     add(body, 'h3', 'Sources, last observation and coverage');
