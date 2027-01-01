@@ -262,13 +262,13 @@ The panel dims and turns off after a period of idle time. Idle time is the time 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| Brightness | 100% | Brightness in use, as a percentage of the panel maximum. The page offers steps of 5% from 10%. |
+| Brightness in use | 100% | Brightness while you use the panel, as a percentage of the panel maximum. The page offers steps of 5% from 10%. |
+| Dimmed brightness (% of in use) | 65% | Brightness while dimmed, as a percentage of the brightness in use. For example, 65% of a brightness in use of 70% is about 46% of the panel maximum. The page offers steps of 5% from 10%. |
 | Always on | off | Turns both timeouts off. |
 | Dim after | 30 minutes | Idle time before the panel dims. |
 | Turn off after (total idle time) | 45 minutes | Idle time before the backlight turns off, counted from the last touch and not from dimming. It must be longer than the dim time. |
-| Dimmed brightness | 65% | Brightness while dimmed, as a percentage of the normal brightness. |
 
-You can change the brightness in use, the Always on setting and the two times on the panel. Touch the `Display` button, change the values and select `Save`. Use the setup menu, choice `9`, or this command, to change any value from a computer:
+You can change all five settings on the panel. Touch the `Display` button, change the values and select `Save`. Use the setup menu, choice `9`, or this command, to change any value from a computer:
 
 ```bash
 sudo ai-usage-dashboard-setup display --dim-after 30 --off-after 45

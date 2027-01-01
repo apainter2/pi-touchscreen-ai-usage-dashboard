@@ -428,6 +428,9 @@ function renderDisplay() {
   $('bright-less').disabled = !editable || values.normal_percent <= MIN_BRIGHTNESS;
   $('bright-more').disabled = !editable || values.normal_percent >= 100;
   const fixed = !editable || always;
+  setText($('dimmed-value'), values ? values.dim_percent + '%' : DASH);
+  $('dimmed-less').disabled = fixed || values.dim_percent <= MIN_BRIGHTNESS;
+  $('dimmed-more').disabled = fixed || values.dim_percent >= 100;
   $('dim-less').disabled = fixed || values.dim_after_minutes <= 1;
   $('dim-more').disabled = fixed || stepUp(values.dim_after_minutes) >= values.off_after_minutes;
   $('off-less').disabled = fixed || stepDown(values.off_after_minutes) <= values.dim_after_minutes;
@@ -452,6 +455,7 @@ function change(key, next) {
     dim_after_minutes: display.dim_after_minutes,
     off_after_minutes: display.off_after_minutes,
     normal_percent: display.normal_percent,
+    dim_percent: display.dim_percent,
   };
   draft[key] = next(draft[key]);
   setText($('display-note'), 'Not saved yet.');
@@ -503,6 +507,8 @@ $('display-button').addEventListener('click', () => {
 $('always').addEventListener('click', () => change('always_on', (value) => !value));
 $('bright-less').addEventListener('click', () => change('normal_percent', stepDown));
 $('bright-more').addEventListener('click', () => change('normal_percent', stepUp));
+$('dimmed-less').addEventListener('click', () => change('dim_percent', stepDown));
+$('dimmed-more').addEventListener('click', () => change('dim_percent', stepUp));
 $('dim-less').addEventListener('click', () => change('dim_after_minutes', stepDown));
 $('dim-more').addEventListener('click', () => change('dim_after_minutes', stepUp));
 $('off-less').addEventListener('click', () => change('off_after_minutes', stepDown));

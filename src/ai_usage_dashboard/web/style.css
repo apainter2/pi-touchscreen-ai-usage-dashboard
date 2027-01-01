@@ -170,6 +170,7 @@ dialog::backdrop { background: #000000AA; }
 .dialog-body p { margin-bottom: 8px; color: #D0D6E3; }
 #display-note { min-height: 1.45em; } /* Reserved, so the dialog keeps its size when a message appears. */
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+#display .setting { padding: 2px 0; } /* All five settings fit the panel without scrolling. */
 .stepper { display: flex; align-items: center; gap: 8px; }
 .stepper button { min-width: 56px; font-size: 22px; }
 .stepper output { min-width: 90px; text-align: center; font-weight: 700; }

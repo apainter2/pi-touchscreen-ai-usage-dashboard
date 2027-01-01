@@ -137,13 +137,13 @@ class ApiTests(DatabaseCase):
 
     def test_display_changes(self):
         defaults = Config().display
-        for changes in ({}, {"dim_percent": 10}, [], {"off_after_minutes": 1}, {"normal_percent": 0}):
+        for changes in ({}, {"backlight": "x"}, {"dim_percent": 0}, [], {"off_after_minutes": 1}, {"normal_percent": 0}):
             with self.subTest(changes=changes), self.assertRaises(ConfigError):
                 api.change_display(self.conn, defaults, changes, NOW)
-        api.change_display(self.conn, defaults, {"always_on": True, "normal_percent": 70}, NOW)
+        api.change_display(self.conn, defaults, {"always_on": True, "normal_percent": 70, "dim_percent": 45}, NOW)
         view = api.display_view(self.conn, defaults, None, False)
         self.assertTrue(view["always_on"])
-        self.assertEqual((view["normal_percent"], view["dim_percent"]), (70, 65))
+        self.assertEqual((view["normal_percent"], view["dim_percent"]), (70, 45))
         self.assertNotIn("touchscreen", view)
 
 

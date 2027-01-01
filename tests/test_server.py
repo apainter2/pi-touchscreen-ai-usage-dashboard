@@ -100,7 +100,7 @@ class ServerTests(ServerCase):
         )
         self.assertEqual(self.post("/api/display", b" " * 5000)[0], 413)
         self.assertEqual(self.post("/api/display", b"{")[0], 400)
-        self.assertEqual(self.post("/api/display", {"dim_percent": 1})[0], 400)
+        self.assertEqual(self.post("/api/display", {"dim_percent": 0})[0], 400)
         self.assertEqual(self.changed, [])
 
     def test_kiosk_changes_display(self):

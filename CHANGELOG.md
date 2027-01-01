@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Dimmed brightness control on the Display page.
+
 ### Changed
 
+- The brightness setting on the Display page is now named Brightness in use.
 - The turn-off setting on the Display page now says that it counts total idle time. The timers work as before.
 
 ## v0.1.0 - 2026-12-24

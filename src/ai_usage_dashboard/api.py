@@ -20,8 +20,7 @@ from .windows import NONE, aggregate_gateway, aggregate_usage, latest_quotas
 PROVIDERS = ("codex", "claude")
 ALLOWANCES = {"five_hour": 18_000, "weekly": 604_800}
 BALANCES = ("credits", "saved_resets")
-EDITABLE = ("always_on", "dim_after_minutes", "off_after_minutes", "normal_percent")
-_SERVED_DISPLAY = (*EDITABLE, "dim_percent")
+EDITABLE = ("always_on", "dim_after_minutes", "off_after_minutes", "normal_percent", "dim_percent")
 _EIGHT_PLACES = Decimal("0.00000001")
 
 
@@ -238,7 +237,7 @@ def display_view(
     conn: sqlite3.Connection, defaults: DisplayConfig, state: dict | None, editable: bool
 ) -> dict:
     policy = asdict(storage.get_display_settings(conn, defaults))
-    return {name: policy[name] for name in _SERVED_DISPLAY} | {
+    return {name: policy[name] for name in EDITABLE} | {
         "editable": editable,
         "state": state,
     }
