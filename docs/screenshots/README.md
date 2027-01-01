@@ -28,7 +28,7 @@ The information panel, opened with the `i` button. It states the scope of the fi
 
 ![Display settings panel](display-settings.png)
 
-The display panel, opened with the `Display` button. It shows the panel state, the brightness in use, the dimmed brightness, the Always on switch, and the times for dimming and turning off. The changes are saved with the `Save` button, and they apply within a few seconds.
+The display panel, opened with the `Display` button. It shows the brightness in use, the dimmed brightness, the Always on switch, and the times for dimming and turning off. The changes are saved with the `Save` button, and they apply within a few seconds.
 
 ### Preview from a computer
 

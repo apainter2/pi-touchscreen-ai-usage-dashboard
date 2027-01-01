@@ -276,6 +276,8 @@ sudo ai-usage-dashboard-setup display --dim-after 30 --off-after 45
 
 Use `--always-on on` or `--always-on off` to change the Always on setting. Use `--dim-percent` and `--normal-percent` to change the brightness levels. Use `--reset` to return every value to its default. The panel applies a change within a few seconds, and a change restores the normal brightness and restarts the idle timer.
 
+On the panel, the page shows a status line only when something is wrong: `Display service not connected`, or a touch input fault. From a computer, the page always shows the panel state, such as `Panel: Dimmed`.
+
 When the panel is dimmed, a tap restores the brightness and also reaches the page. When the backlight is off, the first tap only wakes the panel and does not reach the page.
 
 ## Preview from a computer

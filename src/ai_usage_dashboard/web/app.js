@@ -406,6 +406,7 @@ async function loadDisplay() {
   try {
     display = await request('/api/display');
   } catch {
+    if (!display) $('panel-state').hidden = false;
     return;
   }
   $('full').hidden = !(document.fullscreenEnabled && display.editable === false);
@@ -418,6 +419,9 @@ function renderDisplay() {
   let state = 'Panel state unknown';
   if (display) state = display.state ? 'Panel: ' + (PANEL_STATES[display.state.state] ?? 'unknown') : 'Display service not connected';
   setText($('panel-state'), state);
+  // A touch wakes the panel, so on the kiosk only a problem is worth showing.
+  const working = display?.state && display.state.state !== 'fault';
+  $('panel-state').hidden = !display || (editable && Boolean(working));
   const always = Boolean(values?.always_on);
   $('always').setAttribute('aria-checked', String(always));
   setText($('always'), always ? 'On' : 'Off');
